@@ -4,7 +4,9 @@ A small, readable Godot 4 starter for a third-person action RPG. You get a chara
 
 It is a foundation, not a finished game. The longer vision — guilds, jobs, enchantments, alchemy, a city that remembers you — is sketched in [GAME_DESIGN.md](GAME_DESIGN.md).
 
-![The piazza, from the player's starting view](docs/screenshot.png)
+![The piazza, with the ranger and the clay homunculus](docs/screenshot.png)
+
+The figures, buildings, and ground are freely licensed models and textures. Names, authors, source pages, and licenses are in [CREDITS.md](CREDITS.md). The look is stylized and low-poly: KayKit characters, Kenney's fantasy town kit, ambientCG surfaces where a kit has no texture of its own, and a Poly Haven sky.
 
 ## Open and run
 
@@ -71,6 +73,7 @@ scenes/
 scripts/
   player/                    movement, orbit camera, interactor
   enemy/enemy.gd             idle / chase / attack
+  animation/                 AnimationTree driver for the KayKit rigs
   combat/                    hitbox, hurtbox, melee timing, Spell resource, projectile
   components/                Stats (health + mana) and the hit flash
   interaction/               Interactable, Door, CrystalLamp
@@ -78,7 +81,10 @@ scripts/
   level/                     the resizable box prop and the level script
   movement/facing.gd         yaw helper (characters face along -Z)
 assets/
-  materials/                 colors only, no textures
+  models/kaykit/             ranger, homunculus, sword, animation clips
+  models/kenney/             fantasy town kit (walls, fountain, lamps, trees)
+  textures/                  paving, plaster, wood, and the HDRI sky
+  materials/                 PBR surfaces plus the flat colors still used by the bolt and crystals
   data/factions/             Veil, Masons, City Watch
   data/spells/mana_bolt.tres
 tests/smoke_test.tscn        headless checks
@@ -120,6 +126,6 @@ The full loop is written up in [GAME_DESIGN.md](GAME_DESIGN.md). In the order th
 5. **Alchemy.** Recipes consume materials and produce items, potions, or a modified `Spell` resource.
 6. **Enchantments and a homunculus companion.** An enchantment is data that adjusts a `Spell` or a stat. A companion is another scene that follows the player and uses the same `Stats` / `Hurtbox` pieces.
 7. **More of the city.** Navigation regions so fighters walk around the fountain. Further districts. Mana-crystal transit between them, using the same interact prompt as the lamps.
-8. **Animated characters.** Replace the `Visual` node with a rigged model and an `AnimationTree`. Keep movement in code until root motion is worth it. Keep the collision shapes; do not drive gameplay off the mesh.
+8. **Root motion.** The ranger and the homunculus already play idle, walk, run, jump, attack, and (for the player) a cast through an `AnimationTree`. Movement is still code, and the collision shapes are still the gameplay. Root motion can wait until that loop is worth it.
 
 Inventory can land with alchemy (a bag of resources and equipped enchantments). Elves, masons, clerks, and cooks are people in those districts, not extra combat types.

@@ -1,13 +1,12 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/interaction/door.gd" id="1_door"]
-[ext_resource type="Material" path="res://assets/materials/wood.tres" id="2_wood"]
+[ext_resource type="Script" path="res://scripts/visual/extract_part.gd" id="2_part"]
+[ext_resource type="PackedScene" path="res://assets/models/kenney/fantasy-town/wall-door.glb" id="3_model"]
+[ext_resource type="Material" path="res://assets/materials/wood_pbr.tres" id="4_wood"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_prompt"]
 size = Vector3(2.4, 2.4, 2.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_panel"]
-size = Vector3(1.3, 2.4, 0.12)
 
 [sub_resource type="BoxShape3D" id="BoxShape_panel"]
 size = Vector3(1.3, 2.4, 0.12)
@@ -27,10 +26,12 @@ shape = SubResource("BoxShape_prompt")
 
 [node name="Hinge" type="Node3D" parent="."]
 
-[node name="Panel" type="MeshInstance3D" parent="Hinge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 1.2, 0)
-mesh = SubResource("BoxMesh_panel")
-material_override = ExtResource("2_wood")
+[node name="Panel" type="Node3D" parent="Hinge"]
+transform = Transform3D(0, 0, 3.25, 0, 3.2, 0, -1.6, 0, 0, 0.65, 0, 0.72)
+script = ExtResource("2_part")
+source = ExtResource("3_model")
+part_name = "door"
+surface_material = ExtResource("4_wood")
 
 [node name="Body" type="AnimatableBody3D" parent="Hinge"]
 collision_layer = 1

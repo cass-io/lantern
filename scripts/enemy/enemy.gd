@@ -30,7 +30,6 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 @onready var body_shape: CollisionShape3D = $CollisionShape3D
 
 var _state: State = State.IDLE
-var _idle_time := 0.0
 var _player: Node3D
 
 
@@ -67,9 +66,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _tick_idle(delta: float, distance: float) -> void:
-	_idle_time += delta
 	_brake(delta)
-	visual.rotation.y = sin(_idle_time * 0.6) * 0.35
 	if distance <= aggro_range:
 		_state = State.CHASE
 
@@ -148,6 +145,13 @@ func _on_died() -> void:
 	hurtbox.set_deferred("monitorable", false)
 	if melee.hitbox != null:
 		melee.hitbox.deactivate()
+	var animator := visual.get_node_or_null("Animator")
+	if animator != null and animator.has_method("play_death"):
+		animator.play_death()
+		var hold := create_tween()
+		hold.tween_interval(1.55)
+		hold.tween_callback(queue_free)
+		return
 	var tween := create_tween()
 	tween.tween_property(visual, "rotation:z", deg_to_rad(75.0), 0.45) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

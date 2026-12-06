@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/level/test_level.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/props/box_prop.tscn" id="2_box"]
@@ -11,39 +11,37 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="9_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemy/homunculus.tscn" id="10_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="11_hud"]
-[ext_resource type="Material" path="res://assets/materials/ground.tres" id="12_ground"]
-[ext_resource type="Material" path="res://assets/materials/plaster.tres" id="13_plaster"]
-[ext_resource type="Material" path="res://assets/materials/stone.tres" id="14_stone"]
-[ext_resource type="Material" path="res://assets/materials/stone_dark.tres" id="15_dark"]
-[ext_resource type="Material" path="res://assets/materials/wood.tres" id="16_wood"]
-[ext_resource type="Material" path="res://assets/materials/terracotta.tres" id="17_clay"]
+[ext_resource type="Material" path="res://assets/materials/paving_pbr.tres" id="12_ground"]
+[ext_resource type="Material" path="res://assets/materials/plaster_pbr.tres" id="13_plaster"]
+[ext_resource type="Material" path="res://assets/materials/paving_pbr.tres" id="14_stone"]
+[ext_resource type="Material" path="res://assets/materials/paving_pbr.tres" id="15_dark"]
+[ext_resource type="Material" path="res://assets/materials/wood_pbr.tres" id="16_wood"]
+[ext_resource type="Material" path="res://assets/materials/wood_pbr.tres" id="17_clay"]
+[ext_resource type="Texture2D" path="res://assets/textures/polyhaven/kloofendal_48d_partly_cloudy_puresky_2k.hdr" id="18_sky"]
+[ext_resource type="PackedScene" path="res://scenes/props/town_shell.tscn" id="19_shell"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
-sky_top_color = Color(0.34, 0.52, 0.78, 1)
-sky_horizon_color = Color(0.93, 0.78, 0.6, 1)
-sky_curve = 0.1
-ground_bottom_color = Color(0.32, 0.28, 0.22, 1)
-ground_horizon_color = Color(0.72, 0.62, 0.48, 1)
-ground_curve = 0.08
-sun_angle_max = 32.0
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_sky"]
+panorama = ExtResource("18_sky")
+energy_multiplier = 0.85
 
 [sub_resource type="Sky" id="Sky_main"]
-sky_material = SubResource("ProceduralSkyMaterial_sky")
+sky_material = SubResource("PanoramaSkyMaterial_sky")
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 2
 sky = SubResource("Sky_main")
 ambient_light_source = 3
-ambient_light_energy = 0.85
-tonemap_mode = 2
+ambient_light_energy = 0.62
+tonemap_mode = 3
 tonemap_exposure = 1.0
 ssao_enabled = true
-ssao_radius = 1.2
-ssao_intensity = 1.15
+ssao_radius = 1.4
+ssao_intensity = 1.35
 glow_enabled = true
-glow_intensity = 0.3
-glow_bloom = 0.1
-glow_hdr_threshold = 1.15
+glow_intensity = 0.55
+glow_strength = 1.05
+glow_bloom = 0.12
+glow_hdr_threshold = 0.95
 
 [node name="TestLevel" type="Node3D"]
 script = ExtResource("1_level")
@@ -53,8 +51,8 @@ environment = SubResource("Environment_main")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-50, 35, 0)
-light_color = Color(1, 0.95, 0.84, 1)
-light_energy = 1.15
+light_color = Color(1, 0.93, 0.78, 1)
+light_energy = 1.35
 shadow_enabled = true
 directional_shadow_mode = 1
 directional_shadow_max_distance = 48.0
@@ -63,6 +61,8 @@ shadow_bias = 0.04
 shadow_normal_bias = 1.4
 
 [node name="Props" type="Node3D" parent="."]
+
+[node name="TownShell" parent="Props" instance=ExtResource("19_shell")]
 
 [node name="Ground" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
@@ -73,46 +73,55 @@ box_material = ExtResource("12_ground")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, -12)
 size = Vector3(17.2, 4, 0.5)
 box_material = ExtResource("13_plaster")
+show_mesh = false
 
 [node name="FacadeRight" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.36, 0, -12)
 size = Vector3(17.28, 4, 0.5)
 box_material = ExtResource("13_plaster")
+show_mesh = false
 
 [node name="RoomBack" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -16.2)
 size = Vector3(8.2, 4, 0.45)
 box_material = ExtResource("13_plaster")
+show_mesh = false
 
 [node name="RoomSideWest" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0, -14.1)
 size = Vector3(0.4, 4, 4.2)
 box_material = ExtResource("13_plaster")
+show_mesh = false
 
 [node name="RoomSideEast" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0, -14.1)
 size = Vector3(0.4, 4, 4.2)
 box_material = ExtResource("13_plaster")
+show_mesh = false
 
 [node name="Roof" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, -14.1)
 size = Vector3(8.6, 0.28, 4.6)
 box_material = ExtResource("17_clay")
+show_mesh = false
 
 [node name="WallSouth" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 17)
 size = Vector3(36.6, 2.4, 0.6)
 box_material = ExtResource("15_dark")
+show_mesh = false
 
 [node name="WallEast" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 2.5)
 size = Vector3(0.6, 2.4, 29)
 box_material = ExtResource("15_dark")
+show_mesh = false
 
 [node name="WallWest" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 2.5)
 size = Vector3(0.6, 2.4, 29)
 box_material = ExtResource("15_dark")
+show_mesh = false
 
 [node name="Ramp" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 0.951057, -0.309017, 0, 0.309017, 0.951057, -11, 1.2184, -1)
@@ -124,6 +133,7 @@ origin_at_base = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 2.311, -7.63)
 size = Vector3(6.2, 0.45, 6.2)
 box_material = ExtResource("14_stone")
+show_mesh = false
 
 [node name="LoggiaCrate" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 2.761, -7)
@@ -134,26 +144,31 @@ box_material = ExtResource("16_wood")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 2.6)
 size = Vector3(1.8, 0.45, 0.55)
 box_material = ExtResource("15_dark")
+show_mesh = false
 
 [node name="StallCounter" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0, 0.5)
 size = Vector3(2.4, 1, 0.8)
 box_material = ExtResource("16_wood")
+show_mesh = false
 
 [node name="Awning" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 2.15, 0.5)
 size = Vector3(2.8, 0.1, 1.6)
 box_material = ExtResource("17_clay")
+show_mesh = false
 
 [node name="AwningPostLeft" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 0, 1.15)
 size = Vector3(0.12, 2.15, 0.12)
 box_material = ExtResource("16_wood")
+show_mesh = false
 
 [node name="AwningPostRight" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 0, 1.15)
 size = Vector3(0.12, 2.15, 0.12)
 box_material = ExtResource("16_wood")
+show_mesh = false
 
 [node name="CrateLow" parent="Props" instance=ExtResource("2_box")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 0, 2.5)

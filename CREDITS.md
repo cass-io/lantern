@@ -1,0 +1,41 @@
+# Credits
+
+Every model, texture, and sky in this repository was downloaded from the creator's own page. All of them are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), so they can be redistributed in this public repository. Nothing here is ripped, scraped, or under an unclear license.
+
+The piazza keeps one stylized low-poly look. KayKit characters and Kenney town pieces share that language. ambientCG textures cover the large surfaces those kits do not texture themselves (paving, interior plaster, wood crates and the door). The homunculus is the KayKit rogue with a clay shader and a violet crystal; that recolor is ours.
+
+## Characters and animation
+
+| Asset | Author | Source | License |
+| --- | --- | --- | --- |
+| KayKit Adventurers 2.0 (Ranger, Rogue, 1H sword) | Kay Lousberg | https://kaylousberg.itch.io/kaykit-adventurers | CC0 1.0 |
+| KayKit Character Animations 1.1 (Rig Medium: general, movement, melee, ranged) | Kay Lousberg | https://kaylousberg.itch.io/kaykit-character-animations | CC0 1.0 |
+
+Files live under `assets/models/kaykit/`. The player uses idle, walk, run, jump, a one-handed slice, and a magic shot. The homunculus uses idle, walk, an unarmed punch, and a death clip.
+
+## Town kit
+
+| Asset | Author | Source | License |
+| --- | --- | --- | --- |
+| Fantasy Town Kit 2.0 | Kenney | https://kenney.nl/assets/fantasy-town-kit | CC0 1.0 |
+
+GLB pieces and `Textures/colormap.png` are under `assets/models/kenney/fantasy-town/`. Walls, the arched doorway, columns, the fountain, the lantern posts, trees, the stall, the cart, the bench, and the roofs come from this kit. The mana crystal on each lamp is still the project's own emissive mesh, so draining a lamp stays readable.
+
+## Materials and sky
+
+| Asset | Author | Source | License |
+| --- | --- | --- | --- |
+| PavingStones151 (1K) | ambientCG | https://ambientcg.com/view?id=PavingStones151 | CC0 1.0 |
+| Plaster001 (1K) | ambientCG | https://ambientcg.com/view?id=Plaster001 | CC0 1.0 |
+| Planks009 (1K) | ambientCG | https://ambientcg.com/view?id=Planks009 | CC0 1.0 |
+| Kloofendal 48d Partly Cloudy (Pure Sky), 2K HDR | Greg Zaal (original capture), Jarod Guest (sky edit), via Poly Haven | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0 1.0 |
+
+Textures are under `assets/textures/ambientcg/`. The sky is `assets/textures/polyhaven/kloofendal_48d_partly_cloudy_puresky_2k.hdr`.
+
+## What is not a third-party model
+
+The mana bolt, the HUD, the collision shapes, and the glowing crystals (street lamps and the homunculus core) are still made in Godot. Gameplay does not read the meshes. Capsules and the door's moving body are what the physics server uses.
+
+## Not found under a clear license
+
+A rigged elf with pointed ears and a full set of idle, walk, run, jump, and attack clips was not in the CC0 packs checked (KayKit, Kenney, Quaternius's public pages). The KayKit ranger is the adventurer in that role. A purpose-built animated clay homunculus was not in those packs either; the rogue is recolored and given a crystal core instead.
