@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Faction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/factions/faction.gd" id="1_faction"]
+
+[resource]
+script = ExtResource("1_faction")
+id = &"city_watch"
+display_name = "City Watch"
+summary = "The Watch keeps the peace in the quarters. They are wary of unlicensed magic and on good terms with the masons who maintain the square."
+allied_ids = Array[StringName]([&"masons"])
+hostile_ids = Array[StringName]([&"veil_guild"])

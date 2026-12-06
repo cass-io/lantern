@@ -1,0 +1,181 @@
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/player/camera_rig.gd" id="2_camera"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="3_hitbox"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="4_hurt"]
+[ext_resource type="Script" path="res://scripts/components/stats_component.gd" id="5_stats"]
+[ext_resource type="Script" path="res://scripts/combat/melee_attack.gd" id="6_melee"]
+[ext_resource type="Script" path="res://scripts/combat/spell_caster.gd" id="7_caster"]
+[ext_resource type="Script" path="res://scripts/components/hit_flash.gd" id="8_flash"]
+[ext_resource type="Script" path="res://scripts/player/interactor.gd" id="9_use"]
+[ext_resource type="Material" path="res://assets/materials/player_cloth.tres" id="10_cloth"]
+[ext_resource type="Material" path="res://assets/materials/player_skin.tres" id="11_skin"]
+[ext_resource type="Material" path="res://assets/materials/accent.tres" id="12_accent"]
+[ext_resource type="Material" path="res://assets/materials/metal.tres" id="13_metal"]
+[ext_resource type="Material" path="res://assets/materials/hitbox_debug.tres" id="14_debug"]
+[ext_resource type="Resource" path="res://assets/data/spells/mana_bolt.tres" id="15_spell"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_body"]
+radius = 0.38
+height = 1.7
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.38
+height = 1.7
+
+[sub_resource type="SphereMesh" id="SphereMesh_head"]
+radius = 0.24
+height = 0.48
+
+[sub_resource type="BoxMesh" id="BoxMesh_nose"]
+size = Vector3(0.1, 0.08, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cloak"]
+size = Vector3(0.5, 0.72, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_blade"]
+size = Vector3(0.07, 0.07, 0.78)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_hurt"]
+radius = 0.46
+height = 1.85
+
+[sub_resource type="BoxShape3D" id="BoxShape_hit"]
+size = Vector3(1.15, 1.0, 1.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_debug"]
+size = Vector3(1.15, 1.0, 1.05)
+
+[sub_resource type="SphereShape3D" id="SphereShape_use"]
+radius = 1.2
+
+[sub_resource type="SphereShape3D" id="SphereShape_cam"]
+radius = 0.28
+
+[node name="Player" type="CharacterBody3D" groups=["player"]]
+collision_layer = 2
+collision_mask = 5
+floor_snap_length = 0.3
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape_body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("CapsuleMesh_body")
+material_override = ExtResource("10_cloth")
+
+[node name="Head" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+mesh = SubResource("SphereMesh_head")
+material_override = ExtResource("11_skin")
+
+[node name="Nose" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.28)
+mesh = SubResource("BoxMesh_nose")
+material_override = ExtResource("12_accent")
+
+[node name="Cloak" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.32)
+mesh = SubResource("BoxMesh_cloak")
+material_override = ExtResource("12_accent")
+
+[node name="WeaponPivot" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.05, -0.05)
+
+[node name="Blade" type="MeshInstance3D" parent="Visual/WeaponPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.42)
+mesh = SubResource("BoxMesh_blade")
+material_override = ExtResource("13_metal")
+
+[node name="Muzzle" type="Marker3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.9)
+
+[node name="Hitbox" type="Area3D" parent="Visual" node_paths=PackedStringArray("debug_mesh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -0.95)
+collision_layer = 0
+collision_mask = 16
+monitoring = false
+monitorable = false
+script = ExtResource("3_hitbox")
+debug_mesh = NodePath("DebugMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visual/Hitbox"]
+shape = SubResource("BoxShape_hit")
+
+[node name="DebugMesh" type="MeshInstance3D" parent="Visual/Hitbox"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("BoxMesh_debug")
+material_override = ExtResource("14_debug")
+
+[node name="Interactor" type="Area3D" parent="Visual" node_paths=PackedStringArray("actor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -1.05)
+collision_layer = 0
+collision_mask = 32
+monitoring = true
+monitorable = false
+script = ExtResource("9_use")
+actor = NodePath("../..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visual/Interactor"]
+shape = SubResource("SphereShape_use")
+
+[node name="CameraRig" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+script = ExtResource("2_camera")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+spring_length = 4.0
+margin = 0.2
+collision_mask = 1
+shape = SubResource("SphereShape_cam")
+transform = Transform3D(1, 0, 0, 0, 0.961262, 0.275637, 0, -0.275637, 0.961262, 0, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
+current = true
+fov = 68.0
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("stats")]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+monitorable = true
+script = ExtResource("4_hurt")
+stats = NodePath("../Stats")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape_hurt")
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("5_stats")
+max_health = 100.0
+max_mana = 60.0
+mana_regen_per_second = 7.0
+
+[node name="Melee" type="Node" parent="." node_paths=PackedStringArray("attacker", "hitbox", "weapon_pivot")]
+script = ExtResource("6_melee")
+attacker = NodePath("..")
+hitbox = NodePath("../Visual/Hitbox")
+weapon_pivot = NodePath("../Visual/WeaponPivot")
+damage = 25.0
+cooldown = 0.4
+windup = 0.07
+active_time = 0.15
+recover = 0.16
+
+[node name="SpellCaster" type="Node" parent="." node_paths=PackedStringArray("stats", "muzzle")]
+script = ExtResource("7_caster")
+stats = NodePath("../Stats")
+muzzle = NodePath("../Visual/Muzzle")
+spell = ExtResource("15_spell")
+
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("mesh")]
+script = ExtResource("8_flash")
+mesh = NodePath("../Visual/Body")
