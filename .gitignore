@@ -1,0 +1,11 @@
+# Godot 4 import cache and editor state
+.godot/
+*.translation
+
+# Export output
+export_presets.cfg
+builds/
+
+.DS_Store
+*~
+*.tmp

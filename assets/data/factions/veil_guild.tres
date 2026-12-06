@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Faction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/factions/faction.gd" id="1_faction"]
+
+[resource]
+script = ExtResource("1_faction")
+id = &"veil_guild"
+display_name = "Guild of the Veil"
+summary = "Mages, crystal-cutters, and the workshops that grow homunculi. They keep the lamps burning and argue with the Watch about who may use mana in the street."
+hostile_ids = Array[StringName]([&"city_watch"])
