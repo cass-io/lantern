@@ -1,0 +1,63 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/crystal_lamp.gd" id="1_lamp"]
+[ext_resource type="Material" path="res://assets/materials/stone_dark.tres" id="2_pole"]
+[ext_resource type="Material" path="res://assets/materials/crystal.tres" id="3_lit"]
+[ext_resource type="Material" path="res://assets/materials/crystal_spent.tres" id="4_spent"]
+
+[sub_resource type="SphereShape3D" id="SphereShape_use"]
+radius = 1.55
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pole"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 2.45
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_pole"]
+radius = 0.12
+height = 2.45
+
+[sub_resource type="BoxMesh" id="BoxMesh_crystal"]
+size = Vector3(0.28, 0.42, 0.28)
+
+[node name="CrystalLamp" type="Area3D" groups=["interactable"] node_paths=PackedStringArray("crystal", "light")]
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+monitorable = true
+script = ExtResource("1_lamp")
+crystal = NodePath("Crystal")
+light = NodePath("Light")
+lit_material = ExtResource("3_lit")
+spent_material = ExtResource("4_spent")
+drain_amount = 30.0
+relight_cost = 10.0
+
+[node name="UseShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("SphereShape_use")
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.225, 0)
+mesh = SubResource("CylinderMesh_pole")
+material_override = ExtResource("2_pole")
+
+[node name="PoleBody" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PoleBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.225, 0)
+shape = SubResource("CylinderShape_pole")
+
+[node name="Crystal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+mesh = SubResource("BoxMesh_crystal")
+material_override = ExtResource("3_lit")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+light_color = Color(0.7, 0.9, 1, 1)
+light_energy = 1.7
+omni_range = 7.5
+shadow_enabled = false

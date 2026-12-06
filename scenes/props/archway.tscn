@@ -1,0 +1,50 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/column.tscn" id="1_column"]
+[ext_resource type="Material" path="res://assets/materials/stone.tres" id="2_stone"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_stone"]
+size = Vector3(0.62, 0.36, 0.8)
+
+[node name="Archway" type="Node3D"]
+
+[node name="LeftColumn" parent="." instance=ExtResource("1_column")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 0, 0)
+
+[node name="RightColumn" parent="." instance=ExtResource("1_column")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 0, 0)
+
+[node name="Voussoir0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.37461, 0.92718, 0, -0.92718, 0.37461, 0, 0, 0, 1, 1.43713, 3.20064, 0)
+mesh = SubResource("BoxMesh_stone")
+material_override = ExtResource("2_stone")
+
+[node name="Voussoir1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.70298, 0.71121, 0, -0.71121, 0.70298, 0, 0, 0, 1, 1.10237, 3.70962, 0)
+mesh = SubResource("BoxMesh_stone")
+material_override = ExtResource("2_stone")
+
+[node name="Voussoir2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.92276, 0.38537, 0, -0.38537, 0.92276, 0, 0, 0, 1, 0.59732, 4.05028, 0)
+mesh = SubResource("BoxMesh_stone")
+material_override = ExtResource("2_stone")
+
+[node name="Voussoir3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.17, 0)
+mesh = SubResource("BoxMesh_stone")
+material_override = ExtResource("2_stone")
+
+[node name="Voussoir4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.92276, -0.38537, 0, 0.38537, 0.92276, 0, 0, 0, 1, -0.59732, 4.05028, 0)
+mesh = SubResource("BoxMesh_stone")
+material_override = ExtResource("2_stone")
+
+[node name="Voussoir5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.70298, -0.71121, 0, 0.71121, 0.70298, 0, 0, 0, 1, -1.10237, 3.70962, 0)
+mesh = SubResource("BoxMesh_stone")
+material_override = ExtResource("2_stone")
+
+[node name="Voussoir6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.37461, -0.92718, 0, 0.92718, 0.37461, 0, 0, 0, 1, -1.43713, 3.20064, 0)
+mesh = SubResource("BoxMesh_stone")
+material_override = ExtResource("2_stone")

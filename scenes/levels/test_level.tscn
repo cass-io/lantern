@@ -1,0 +1,223 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/test_level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/props/box_prop.tscn" id="2_box"]
+[ext_resource type="PackedScene" path="res://scenes/props/column.tscn" id="3_column"]
+[ext_resource type="PackedScene" path="res://scenes/props/fountain.tscn" id="4_fountain"]
+[ext_resource type="PackedScene" path="res://scenes/props/archway.tscn" id="5_arch"]
+[ext_resource type="PackedScene" path="res://scenes/props/door.tscn" id="6_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/crystal_lamp.tscn" id="7_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/props/cypress.tscn" id="8_tree"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="9_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemy/homunculus.tscn" id="10_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="11_hud"]
+[ext_resource type="Material" path="res://assets/materials/ground.tres" id="12_ground"]
+[ext_resource type="Material" path="res://assets/materials/plaster.tres" id="13_plaster"]
+[ext_resource type="Material" path="res://assets/materials/stone.tres" id="14_stone"]
+[ext_resource type="Material" path="res://assets/materials/stone_dark.tres" id="15_dark"]
+[ext_resource type="Material" path="res://assets/materials/wood.tres" id="16_wood"]
+[ext_resource type="Material" path="res://assets/materials/terracotta.tres" id="17_clay"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.34, 0.52, 0.78, 1)
+sky_horizon_color = Color(0.93, 0.78, 0.6, 1)
+sky_curve = 0.1
+ground_bottom_color = Color(0.32, 0.28, 0.22, 1)
+ground_horizon_color = Color(0.72, 0.62, 0.48, 1)
+ground_curve = 0.08
+sun_angle_max = 32.0
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 3
+ambient_light_energy = 0.85
+tonemap_mode = 2
+tonemap_exposure = 1.0
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 1.15
+glow_enabled = true
+glow_intensity = 0.3
+glow_bloom = 0.1
+glow_hdr_threshold = 1.15
+
+[node name="TestLevel" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, 35, 0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 48.0
+directional_shadow_blend_splits = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.4
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Ground" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+size = Vector3(42, 1, 42)
+box_material = ExtResource("12_ground")
+
+[node name="FacadeLeft" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, -12)
+size = Vector3(17.2, 4, 0.5)
+box_material = ExtResource("13_plaster")
+
+[node name="FacadeRight" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.36, 0, -12)
+size = Vector3(17.28, 4, 0.5)
+box_material = ExtResource("13_plaster")
+
+[node name="RoomBack" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -16.2)
+size = Vector3(8.2, 4, 0.45)
+box_material = ExtResource("13_plaster")
+
+[node name="RoomSideWest" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0, -14.1)
+size = Vector3(0.4, 4, 4.2)
+box_material = ExtResource("13_plaster")
+
+[node name="RoomSideEast" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0, -14.1)
+size = Vector3(0.4, 4, 4.2)
+box_material = ExtResource("13_plaster")
+
+[node name="Roof" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, -14.1)
+size = Vector3(8.6, 0.28, 4.6)
+box_material = ExtResource("17_clay")
+
+[node name="WallSouth" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 17)
+size = Vector3(36.6, 2.4, 0.6)
+box_material = ExtResource("15_dark")
+
+[node name="WallEast" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 2.5)
+size = Vector3(0.6, 2.4, 29)
+box_material = ExtResource("15_dark")
+
+[node name="WallWest" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 2.5)
+size = Vector3(0.6, 2.4, 29)
+box_material = ExtResource("15_dark")
+
+[node name="Ramp" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 0.951057, -0.309017, 0, 0.309017, 0.951057, -11, 1.2184, -1)
+size = Vector3(4.2, 0.32, 9)
+box_material = ExtResource("14_stone")
+origin_at_base = false
+
+[node name="Loggia" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 2.311, -7.63)
+size = Vector3(6.2, 0.45, 6.2)
+box_material = ExtResource("14_stone")
+
+[node name="LoggiaCrate" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 2.761, -7)
+size = Vector3(1, 1, 1)
+box_material = ExtResource("16_wood")
+
+[node name="Bench" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 2.6)
+size = Vector3(1.8, 0.45, 0.55)
+box_material = ExtResource("15_dark")
+
+[node name="StallCounter" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0, 0.5)
+size = Vector3(2.4, 1, 0.8)
+box_material = ExtResource("16_wood")
+
+[node name="Awning" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 2.15, 0.5)
+size = Vector3(2.8, 0.1, 1.6)
+box_material = ExtResource("17_clay")
+
+[node name="AwningPostLeft" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 0, 1.15)
+size = Vector3(0.12, 2.15, 0.12)
+box_material = ExtResource("16_wood")
+
+[node name="AwningPostRight" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 0, 1.15)
+size = Vector3(0.12, 2.15, 0.12)
+box_material = ExtResource("16_wood")
+
+[node name="CrateLow" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 0, 2.5)
+size = Vector3(1.1, 0.7, 1.1)
+box_material = ExtResource("16_wood")
+
+[node name="CrateTall" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 0, 2.3)
+size = Vector3(1.2, 1.15, 1.2)
+box_material = ExtResource("16_wood")
+
+[node name="InteriorCrate" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -14.4)
+size = Vector3(0.8, 0.6, 0.8)
+box_material = ExtResource("16_wood")
+
+[node name="ColumnA" parent="Props" instance=ExtResource("3_column")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0, 2)
+
+[node name="ColumnB" parent="Props" instance=ExtResource("3_column")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0, -1)
+
+[node name="ColumnC" parent="Props" instance=ExtResource("3_column")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0, -4)
+
+[node name="ColumnD" parent="Props" instance=ExtResource("3_column")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0, -7)
+
+[node name="LoggiaColumnA" parent="Props" instance=ExtResource("3_column")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 2.761, -9.9)
+
+[node name="LoggiaColumnB" parent="Props" instance=ExtResource("3_column")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 2.761, -9.9)
+
+[node name="LoggiaColumnC" parent="Props" instance=ExtResource("3_column")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.7, 2.761, -9.9)
+
+[node name="Fountain" parent="Props" instance=ExtResource("4_fountain")]
+
+[node name="Archway" parent="Props" instance=ExtResource("5_arch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.2, 0, 4.2)
+
+[node name="Door" parent="Props" instance=ExtResource("6_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0, -12)
+
+[node name="LampWest" parent="Props" instance=ExtResource("7_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 0, -10.5)
+
+[node name="LampEast" parent="Props" instance=ExtResource("7_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -10.5)
+
+[node name="CypressWest" parent="Props" instance=ExtResource("8_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0, -8)
+
+[node name="CypressEast" parent="Props" instance=ExtResource("8_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 0, -8)
+
+[node name="CypressSouth" parent="Props" instance=ExtResource("8_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 12)
+
+[node name="Player" parent="." instance=ExtResource("9_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 8)
+
+[node name="Homunculus" parent="." instance=ExtResource("10_enemy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0.3, -3.5)
+
+[node name="HUD" parent="." instance=ExtResource("11_hud")]
