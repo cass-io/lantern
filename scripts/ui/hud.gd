@@ -2,6 +2,12 @@ extends CanvasLayer
 ## Player-facing bars. Finds the player through the "player" group and
 ## the interactor through "player_interactor", then listens. It does not
 ## reach into the movement code.
+##
+## Every control ignores the mouse. Container nodes default to PASS and a
+## bare Control defaults to STOP. The layout spacer fills the middle of
+## the window, which is exactly where a captured cursor sits, so those
+## clicks were consumed as GUI input and never reached the player's
+## attack / cast handler. This HUD is not a set of buttons.
 
 @onready var health_label: Label = $Margin/Rows/HealthBlock/HealthLabel
 @onready var health_bar: ProgressBar = $Margin/Rows/HealthBlock/HealthBar
@@ -25,7 +31,47 @@ func _ready() -> void:
 	prompt_label.visible = false
 	notice_label.visible = false
 	death_label.visible = false
+	_build_crosshair()
+	_ignore_pointer(self)
 	_bind_player()
+
+
+func _ignore_pointer(node: Node) -> void:
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in node.get_children():
+		_ignore_pointer(child)
+
+
+func _build_crosshair() -> void:
+	var layer := Control.new()
+	layer.name = "Crosshair"
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(layer)
+	var color := Color(0.97, 0.95, 0.88, 0.92)
+	var arm := 8.0
+	var gap := 5.0
+	var thick := 2.0
+	_add_mark(layer, Vector2(-gap - arm, -thick * 0.5), Vector2(arm, thick), color)
+	_add_mark(layer, Vector2(gap, -thick * 0.5), Vector2(arm, thick), color)
+	_add_mark(layer, Vector2(-thick * 0.5, -gap - arm), Vector2(thick, arm), color)
+	_add_mark(layer, Vector2(-thick * 0.5, gap), Vector2(thick, arm), color)
+
+
+func _add_mark(parent: Control, offset: Vector2, size: Vector2, color: Color) -> void:
+	var mark := ColorRect.new()
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.color = color
+	mark.anchor_left = 0.5
+	mark.anchor_top = 0.5
+	mark.anchor_right = 0.5
+	mark.anchor_bottom = 0.5
+	mark.offset_left = offset.x
+	mark.offset_top = offset.y
+	mark.offset_right = offset.x + size.x
+	mark.offset_bottom = offset.y + size.y
+	parent.add_child(mark)
 
 
 func _process(delta: float) -> void:

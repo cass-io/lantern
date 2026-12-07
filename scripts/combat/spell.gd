@@ -12,4 +12,6 @@ extends Resource
 @export var damage: float = 18.0
 @export var cooldown: float = 0.4
 @export var speed: float = 22.0
+## Meters the projectile travels before it fades, even if it hits nothing.
+@export var max_range: float = 20.0
 @export var projectile_scene: PackedScene

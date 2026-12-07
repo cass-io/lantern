@@ -48,7 +48,9 @@ It prints `SMOKE_OK` and exits 0 when the checks pass. That scene is not part of
 | Faction standings | F1 | Back |
 | Free the cursor | Esc | |
 
-Look sensitivity, invert-Y, and the pitch limits are exports on the player's **CameraRig** node. Walk speed, sprint, and jump are exports on the **Player** root. Spell cost and damage live on `assets/data/spells/mana_bolt.tres`.
+Look sensitivity, invert-Y, and the pitch limits are exports on the player's **CameraRig** node. Walk speed, sprint, and jump are exports on the **Player** root. Spell cost, damage, speed, and range live on `assets/data/spells/mana_bolt.tres`.
+
+A small crosshair sits at the center of the screen. Melee swings toward that aim, and the mana bolt flies along the camera ray, including pitch. Mana regenerates on its own. The HUD ignores the mouse on purpose: the layout spacer fills the middle of the window, and a control there would swallow the captured cursor's clicks before they reached combat.
 
 ## What to try
 
@@ -104,7 +106,7 @@ The camera's `SpringArm3D` only collides with the world layer, so it shortens in
 ## Where the ideas live
 
 - **Camera-relative movement.** `scripts/player/player.gd` reads the yaw of `CameraRig`, not the pitched camera, so looking up does not make "forward" point at the sky. The visual mesh turns toward the move direction; the camera does not.
-- **A swing is a timer plus a volume.** `MeleeAttack` enables the `Hitbox` only during the active frames. The blade mesh is cosmetic.
+- **A swing is a timer plus a volume.** `MeleeAttack` enables the `Hitbox` only during the active frames. The blade tween (or an optional `AnimationPlayer` clip, via `animation_player_path`) is the visible swing. A generated arc shows in front of the fighter either way, so combat does not depend on a particular mesh.
 - **Spells are data.** `Spell` is a Resource. `SpellCaster` spends mana and spawns whatever projectile scene the resource points at. A later enchantment can duplicate `mana_bolt.tres` and change the numbers.
 - **Press E.** `Interactable` is an area. `Interactor` (in front of the character) picks the nearest one. `Door` and `CrystalLamp` override the effect.
 - **Factions.** `Faction` resources describe who likes whom. `FactionManager` (autoload) stores your reputation as a number. Defeating a fighter calls `note_defeat`, which lowers that faction and nudges its rivals.

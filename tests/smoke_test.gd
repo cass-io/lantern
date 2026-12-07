@@ -96,6 +96,8 @@ func _run() -> void:
 	_check(bolt_dealt > 10.0, "Mana bolt should damage the homunculus.")
 	_check(mana_after < mana_before - 8.0, "Casting should spend mana.")
 
+	await _check_combat_input(level, player, enemy, enemy_stats, melee, forward)
+
 	var loss: float = enemy.standing_loss_on_defeat
 	var gain: float = enemy.rival_gain_on_defeat
 	var faction_id: StringName = enemy.faction_id
@@ -138,7 +140,148 @@ func _run() -> void:
 	interactor.try_interact()
 	_check(lamp.light != null and lamp.light.visible, "Spending mana should relight the lamp.")
 
+	var saw_defeat := [false]
+	player.defeated.connect(func() -> void: saw_defeat[0] = true)
+	player_stats.take_damage(10000.0)
+	await get_tree().process_frame
+	_check(saw_defeat[0], "Losing all health should defeat the player (the piazza then reloads).")
+	_check((level.get_node("HUD/DeathLabel") as Label).visible, "The HUD should show the defeat line.")
+
 	_finish()
+
+
+## Clicks, the attack/cast actions, mana, and the homunculus hitting back.
+## The direct calls above prove the volumes. This section proves the input
+## path the player actually uses, including a gamepad button.
+func _check_combat_input(level: Node, player: CharacterBody3D, enemy: CharacterBody3D, enemy_stats: StatsComponent, melee: MeleeAttack, forward: Vector3) -> void:
+	var hud := level.get_node("HUD")
+	_check_ignores_mouse(hud)
+	_check(hud.get_node_or_null("Crosshair") != null, "HUD should draw a center crosshair.")
+
+	var player_stats := player.get_node("Stats") as StatsComponent
+	var caster := player.get_node("SpellCaster") as SpellCaster
+	enemy_stats.heal(1000.0)
+	player_stats.current_mana = player_stats.max_mana
+	await _until_ready(melee, caster)
+
+	enemy.global_position = player.global_position + forward * 1.15
+	enemy.velocity = Vector3.ZERO
+	player.velocity = Vector3.ZERO
+	for _i in 3:
+		await get_tree().physics_frame
+	var input_before := enemy_stats.current_health
+	await _press_action(&"attack")
+	for _i in 20:
+		await get_tree().physics_frame
+	_check(is_equal_approx(input_before - enemy_stats.current_health, melee.damage), "The attack action should damage the enemy once.")
+	_check(enemy.velocity.length() > 1.0, "A melee hit should knock the homunculus back.")
+	_check(get_tree().get_nodes_in_group("damage_number").size() >= 1, "A hit should show a floating damage number.")
+
+	var bolt_scene := (caster.spell.projectile_scene as PackedScene)
+	var short := bolt_scene.instantiate() as Projectile
+	var far := bolt_scene.instantiate() as Projectile
+	level.add_child(short)
+	level.add_child(far)
+	short.launch(Vector3(0.0, 8.0, 0.0), Vector3.UP, 1.0, 20.0, 2.0, null)
+	far.launch(Vector3(1.0, 8.0, 0.0), Vector3.UP, 1.0, 20.0, 80.0, null)
+	for _i in 18:
+		await get_tree().physics_frame
+	_check(not is_instance_valid(short), "A bolt should despawn once it passes its range.")
+	_check(is_instance_valid(far), "A bolt still inside its range should keep flying.")
+	if is_instance_valid(far):
+		far.queue_free()
+
+	enemy.global_position = player.global_position + forward * 3.0
+	enemy.velocity = Vector3.ZERO
+	await _until_ready(melee, caster)
+	var mana_pre := player_stats.current_mana
+	var hp_pre := enemy_stats.current_health
+	await _press_action(&"cast")
+	for _i in 25:
+		await get_tree().physics_frame
+	_check(hp_pre - enemy_stats.current_health > 10.0, "The cast action should launch a mana bolt that hits.")
+	_check(player_stats.current_mana < mana_pre - 8.0, "The cast action should spend mana.")
+
+	player_stats.current_mana = 1.0
+	for _i in 40:
+		await get_tree().physics_frame
+	_check(player_stats.current_mana < caster.spell.mana_cost, "A short wait should not refill a whole bolt.")
+	var hp_hold := enemy_stats.current_health
+	var mana_hold := player_stats.current_mana
+	await _press_action(&"cast")
+	for _i in 8:
+		await get_tree().physics_frame
+	_check(is_equal_approx(enemy_stats.current_health, hp_hold), "A cast without enough mana should not deal damage.")
+	_check(player_stats.current_mana >= mana_hold, "A refused cast should not spend mana.")
+
+	var regen_from := player_stats.current_mana
+	for _i in 45:
+		await get_tree().physics_frame
+	_check(player_stats.current_mana > regen_from + 2.0, "Mana should regenerate over time.")
+
+	player_stats.restore_mana(player_stats.max_mana)
+	enemy.global_position = player.global_position + forward * 1.15
+	enemy.velocity = Vector3.ZERO
+	await _until_ready(melee, caster)
+	var pad_before := enemy_stats.current_health
+	await _press_joy(JOY_BUTTON_X)
+	for _i in 20:
+		await get_tree().physics_frame
+	_check(is_equal_approx(pad_before - enemy_stats.current_health, melee.damage), "Gamepad attack (face button) should damage the enemy.")
+
+	var hurt_before := player_stats.current_health
+	var enemy_melee := enemy.get_node("Melee") as MeleeAttack
+	player.global_position = enemy.global_position + forward * 1.05
+	player.velocity = Vector3.ZERO
+	enemy.get_node("Visual").rotation.y = Facing.yaw_toward(player.global_position - enemy.global_position)
+	for _i in 3:
+		await get_tree().physics_frame
+	for _i in 80:
+		if enemy_melee.can_attack():
+			break
+		await get_tree().physics_frame
+	_check(enemy_melee.try_attack(), "The homunculus should be able to swing.")
+	for _i in 30:
+		await get_tree().physics_frame
+	_check(player_stats.current_health < hurt_before, "The homunculus should damage the player.")
+
+	var health_bar := hud.get_node("Margin/Rows/HealthBlock/HealthBar") as ProgressBar
+	var mana_bar := hud.get_node("Margin/Rows/HealthBlock/ManaBar") as ProgressBar
+	_check(is_equal_approx(health_bar.value, player_stats.current_health), "The health bar should track the player's health.")
+	_check(is_equal_approx(mana_bar.value, player_stats.current_mana), "The mana bar should track the player's mana.")
+
+
+func _until_ready(melee: MeleeAttack, caster: SpellCaster) -> void:
+	for _i in 90:
+		if melee.can_attack() and caster.can_cast():
+			return
+		await get_tree().physics_frame
+
+
+func _press_action(action: StringName) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await get_tree().process_frame
+
+
+func _press_joy(button: JoyButton) -> void:
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = button
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await get_tree().process_frame
+
+
+func _check_ignores_mouse(node: Node) -> void:
+	if node is Control:
+		_check(
+			(node as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE,
+			"HUD control '%s' must ignore the mouse so clicks reach combat." % node.name
+		)
+	for child in node.get_children():
+		_check_ignores_mouse(child)
 
 
 func _check(ok: bool, message: String) -> void:
