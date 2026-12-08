@@ -34,6 +34,11 @@ func get_body() -> PhysicsBody3D:
 func receive_hit(amount: float, source: Node) -> void:
 	if not enabled or stats == null or stats.is_dead():
 		return
+	var body := get_body()
+	if body != null and body.has_method("filter_incoming_hit"):
+		amount = body.call("filter_incoming_hit", amount, source, global_position)
+	if amount <= 0.0:
+		return
 	stats.take_damage(amount)
 	hit_received.emit(amount, source)
 	_apply_knockback(source)

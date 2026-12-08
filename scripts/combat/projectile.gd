@@ -18,6 +18,7 @@ var _attacker: Node
 var _age := 0.0
 var _traveled := 0.0
 var _spent := false
+var _hit_mask := 0
 
 
 func _ready() -> void:
@@ -26,7 +27,7 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 
 
-func launch(origin: Vector3, direction: Vector3, damage: float, speed: float, max_range: float, attacker: Node) -> void:
+func launch(origin: Vector3, direction: Vector3, damage: float, speed: float, max_range: float, attacker: Node, hit_mask: int = -1) -> void:
 	global_position = origin
 	_direction = direction
 	if _direction.length_squared() < 0.0001:
@@ -36,6 +37,7 @@ func launch(origin: Vector3, direction: Vector3, damage: float, speed: float, ma
 	_speed = speed
 	_max_range = max_range if max_range > 0.0 else 20.0
 	_attacker = attacker
+	_hit_mask = hit_mask if hit_mask >= 0 else (PhysicsLayers.WORLD | PhysicsLayers.ENEMY_HURT)
 	_face(_direction)
 
 
@@ -53,11 +55,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var step := _direction * minf(_speed * delta, remaining)
 	var to := global_position + step
-	var query := PhysicsRayQueryParameters3D.create(
-		global_position,
-		to,
-		PhysicsLayers.WORLD | PhysicsLayers.ENEMY_HURT
-	)
+	var query := PhysicsRayQueryParameters3D.create(global_position, to, _hit_mask)
 	query.collide_with_areas = true
 	query.collide_with_bodies = true
 	if _attacker is CollisionObject3D:
@@ -80,6 +78,17 @@ func _on_area_entered(area: Area3D) -> void:
 
 func _impact(collider: Object) -> void:
 	if _spent:
+		return
+	var shield := collider as ShieldDome
+	if shield == null and collider is Node:
+		shield = (collider as Node).get_parent() as ShieldDome
+	if shield != null:
+		if shield.owner_body == _attacker:
+			return
+		_spent = true
+		shield.ripple_at(global_position)
+		_spark(global_position)
+		queue_free()
 		return
 	if collider is Hurtbox:
 		var hurt := collider as Hurtbox

@@ -42,15 +42,26 @@ It prints `SMOKE_OK` and exits 0 when the checks pass. That scene is not part of
 | Look | Mouse | Right stick |
 | Sprint | Shift | Left shoulder |
 | Jump | Space | A (bottom face) |
+| Air dodge | Alt (in the air) | Left stick click |
 | Melee | Left click | X / right trigger |
-| Mana bolt | Right click | B / left trigger |
+| Mana bolt / throw | Right click | B / left trigger |
+| Block | Q or middle mouse | Right shoulder |
+| Aim zoom | V or mouse back button (hold) | |
+| Swap shoulder | C | Right stick click |
+| Imbuements | 1 2 3, or the scroll wheel | D-pad left / right |
+| Recall the sword | R | D-pad down |
 | Interact | E | Y |
 | Faction standings | F1 | Back |
+| Speed readout | F3 | |
 | Free the cursor | Esc | |
 
-Look sensitivity, invert-Y, and the pitch limits are exports on the player's **CameraRig** node. Walk speed, sprint, and jump are exports on the **Player** root. Spell cost, damage, speed, and range live on `assets/data/spells/mana_bolt.tres`.
+The camera sits on the right shoulder and pivots there. **C** swaps shoulders. Hold **V** to tighten the aim. The crosshair stays at the center of the screen. Bolts, the thrown sword, and the fire crescent are aimed by a ray from the camera, then fly from the muzzle toward that point.
 
-A small crosshair sits at the center of the screen. Melee swings toward that aim, and the mana bolt flies along the camera ray, including pitch. Mana regenerates on its own. The HUD ignores the mouse on purpose: the layout spacer fills the middle of the window, and a control there would swallow the captured cursor's clicks before they reached combat.
+On the ground, movement is an ordinary run. In the air, turning the camera while you hold a strafe key builds speed (a Source-style bhop). Jump on the landing frame, or hold jump, and that speed is kept. Alt in the air is a downward dodge; hitting the ground with it becomes a short slide. Walk speed, friction, air acceleration, the soft speed cap, dodge, and slide are exports on the **Player** root. Look, shoulder offset, and aim zoom are exports on **CameraRig**.
+
+**1 / 2 / 3** pick Recall, Flame, and Abjuration. The active name is under the mana bar. Recall's right click throws the sword (and recalls it if it is already out); **R** calls it back along a path that cuts. With the sword gone, the swing is a weak punch. Flame's slash spends mana and throws a burning crescent. Hold block on Abjuration for a pearlescent hex dome that drinks mana and shatters when the pool is empty. On the other imbuements, block is a short parry and then a guard. Spell numbers live on `assets/data/spells/mana_bolt.tres`. Imbuement numbers live on `assets/data/imbuements/`.
+
+Mana regenerates on its own. The HUD ignores the mouse on purpose: the layout spacer fills the middle of the window, and a control there would swallow the captured cursor's clicks before they reached combat.
 
 ## What to try
 
