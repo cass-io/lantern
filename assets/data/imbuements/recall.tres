@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecallImbuement" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/imbuements/recall_imbuement.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"recall"
+display_name = "Recall"
+description = "Throw the blade along your aim and call it back through anything in the way."
+tint = Color(0.78, 0.88, 0.96, 1)
+primary_mana_cost = 0.0
+secondary_mana_cost = 10.0
+block_mana_per_second = 0.0
+throw_damage = 16.0
+throw_speed = 20.0
+throw_range = 16.0
+recall_damage = 12.0
+punch_scale = 0.28

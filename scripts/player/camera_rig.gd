@@ -1,32 +1,58 @@
 extends Node3D
-## Orbit camera. This node only yaws (mouse X / right stick X).
-## The [SpringArm3D] child pitches, and it shortens itself when the arm
-## would pass through the world layer, so the camera stays out of walls.
+## Over-the-shoulder camera.
 ##
-## Movement code reads THIS node's basis, not the pitched camera. Otherwise
-## looking up would make "forward" point into the sky.
+## This node only yaws, and it sits at shoulder height on the body. The
+## spring arm is shifted onto one shoulder, then pitches and reaches back,
+## so the lens orbits that shoulder the way it does in a third-person shooter.
+## A wall shortens the arm instead of letting the camera pass through it.
+##
+## Movement reads THIS node's yaw, not the pitched camera, so looking up
+## does not point "forward" at the sky. The crosshair stays at the center
+## of the screen; shots solve the target from the camera ray.
 
 @export_range(0.0005, 0.01, 0.0001) var mouse_sensitivity: float = 0.0025
 @export_range(0.4, 6.0, 0.1) var gamepad_look_speed: float = 2.2
 @export_range(-85.0, -10.0, 1.0) var min_pitch_degrees: float = -50.0
 @export_range(5.0, 70.0, 1.0) var max_pitch_degrees: float = 30.0
 @export var invert_y: bool = false
+@export var shoulder_offset: float = 0.95
+@export var shoulder_swap_speed: float = 8.0
+@export var aim_fov: float = 50.0
+@export var aim_distance_scale: float = 0.7
+@export var aim_zoom_speed: float = 10.0
 
 @onready var spring_arm: SpringArm3D = $SpringArm3D
+@onready var camera: Camera3D = $SpringArm3D/Camera3D
 
 var _pitch := 0.0
 var _min_pitch := 0.0
 var _max_pitch := 0.0
+var _side := 1.0
+var _side_current := 1.0
+var _aiming := false
+var _rest_fov := 68.0
+var _rest_length := 4.0
 
 
 func _ready() -> void:
 	_min_pitch = deg_to_rad(minf(min_pitch_degrees, max_pitch_degrees))
 	_max_pitch = deg_to_rad(maxf(min_pitch_degrees, max_pitch_degrees))
-	# Start from whatever pitch was set on the spring arm in the editor.
 	_pitch = clampf(spring_arm.rotation.x, _min_pitch, _max_pitch)
 	spring_arm.rotation.x = _pitch
+	_rest_length = spring_arm.spring_length
+	if camera != null:
+		_rest_fov = camera.fov
+	_apply_shoulder(1.0)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func is_aiming() -> bool:
+	return _aiming
+
+
+func swap_shoulder() -> void:
+	_side = -_side
 
 
 func _notification(what: int) -> void:
@@ -38,6 +64,22 @@ func _process(delta: float) -> void:
 	var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if look.length_squared() > 0.0001:
 		_add_look(look.x * gamepad_look_speed * delta, look.y * gamepad_look_speed * delta)
+	_aiming = Input.is_action_pressed("aim")
+	var side_weight := 1.0 - exp(-shoulder_swap_speed * delta)
+	_side_current = lerpf(_side_current, _side, side_weight)
+	_apply_shoulder(_side_current)
+	if camera == null:
+		return
+	var zoom := 1.0 - exp(-aim_zoom_speed * delta)
+	var target_fov := aim_fov if _aiming else _rest_fov
+	var target_length := _rest_length * aim_distance_scale if _aiming else _rest_length
+	camera.fov = lerpf(camera.fov, target_fov, zoom)
+	spring_arm.spring_length = lerpf(spring_arm.spring_length, target_length, zoom)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("shoulder_swap"):
+		swap_shoulder()
 
 
 func _input(event: InputEvent) -> void:
@@ -59,3 +101,7 @@ func _add_look(yaw_delta: float, pitch_delta: float) -> void:
 	var y_sign := -1.0 if invert_y else 1.0
 	_pitch = clampf(_pitch - pitch_delta * y_sign, _min_pitch, _max_pitch)
 	spring_arm.rotation.x = _pitch
+
+
+func _apply_shoulder(side: float) -> void:
+	spring_arm.position.x = shoulder_offset * side

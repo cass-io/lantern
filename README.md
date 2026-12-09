@@ -42,13 +42,26 @@ It prints `SMOKE_OK` and exits 0 when the checks pass. That scene is not part of
 | Look | Mouse | Right stick |
 | Sprint | Shift | Left shoulder |
 | Jump | Space | A (bottom face) |
+| Air dodge | Alt (in the air) | Left stick click |
 | Melee | Left click | X / right trigger |
-| Mana bolt | Right click | B / left trigger |
+| Mana bolt / throw | Right click | B / left trigger |
+| Block | Q or middle mouse | Right shoulder |
+| Aim zoom | V or mouse back button (hold) | |
+| Swap shoulder | C | Right stick click |
+| Imbuements | 1 2 3, or the scroll wheel | D-pad left / right |
+| Recall the sword | R | D-pad down |
 | Interact | E | Y |
 | Faction standings | F1 | Back |
+| Speed readout | F3 | |
 | Free the cursor | Esc | |
 
-Look sensitivity, invert-Y, and the pitch limits are exports on the player's **CameraRig** node. Walk speed, sprint, and jump are exports on the **Player** root. Spell cost and damage live on `assets/data/spells/mana_bolt.tres`.
+The camera sits on the right shoulder and pivots there. **C** swaps shoulders. Hold **V** to tighten the aim. The crosshair stays at the center of the screen. Bolts, the thrown sword, and the fire crescent are aimed by a ray from the camera, then fly from the muzzle toward that point.
+
+On the ground, movement is an ordinary run. In the air, turning the camera while you hold a strafe key builds speed (a Source-style bhop). Jump on the landing frame, or hold jump, and that speed is kept. Alt in the air is a downward dodge; hitting the ground with it becomes a short slide. Walk speed, friction, air acceleration, the soft speed cap, dodge, and slide are exports on the **Player** root. Look, shoulder offset, and aim zoom are exports on **CameraRig**.
+
+**1 / 2 / 3** pick Recall, Flame, and Abjuration. The active name is under the mana bar. Recall's right click throws the sword (and recalls it if it is already out); **R** calls it back along a path that cuts. With the sword gone, the swing is a weak punch. Flame's slash spends mana and throws a burning crescent. Hold block on Abjuration for a pearlescent hex dome that drinks mana and shatters when the pool is empty. On the other imbuements, block is a short parry and then a guard. Spell numbers live on `assets/data/spells/mana_bolt.tres`. Imbuement numbers live on `assets/data/imbuements/`.
+
+Mana regenerates on its own. The HUD ignores the mouse on purpose: the layout spacer fills the middle of the window, and a control there would swallow the captured cursor's clicks before they reached combat.
 
 ## What to try
 
@@ -104,7 +117,7 @@ The camera's `SpringArm3D` only collides with the world layer, so it shortens in
 ## Where the ideas live
 
 - **Camera-relative movement.** `scripts/player/player.gd` reads the yaw of `CameraRig`, not the pitched camera, so looking up does not make "forward" point at the sky. The visual mesh turns toward the move direction; the camera does not.
-- **A swing is a timer plus a volume.** `MeleeAttack` enables the `Hitbox` only during the active frames. The blade mesh is cosmetic.
+- **A swing is a timer plus a volume.** `MeleeAttack` enables the `Hitbox` only during the active frames. The blade tween (or an optional `AnimationPlayer` clip, via `animation_player_path`) is the visible swing. A generated arc shows in front of the fighter either way, so combat does not depend on a particular mesh.
 - **Spells are data.** `Spell` is a Resource. `SpellCaster` spends mana and spawns whatever projectile scene the resource points at. A later enchantment can duplicate `mana_bolt.tres` and change the numbers.
 - **Press E.** `Interactable` is an area. `Interactor` (in front of the character) picks the nearest one. `Door` and `CrystalLamp` override the effect.
 - **Factions.** `Faction` resources describe who likes whom. `FactionManager` (autoload) stores your reputation as a number. Defeating a fighter calls `note_defeat`, which lowers that faction and nudges its rivals.

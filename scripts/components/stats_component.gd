@@ -66,6 +66,15 @@ func spend_mana(amount: float) -> bool:
 	return true
 
 
+## Spends what it can. Returns true when mana is still left afterwards.
+func drain_mana(amount: float) -> bool:
+	if _dead or amount <= 0.0:
+		return current_mana > 0.0
+	current_mana = maxf(0.0, current_mana - amount)
+	mana_changed.emit(current_mana, max_mana)
+	return current_mana > 0.0
+
+
 func restore_mana(amount: float) -> void:
 	if _dead or amount <= 0.0 or current_mana >= max_mana:
 		return
