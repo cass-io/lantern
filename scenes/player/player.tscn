@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/camera_rig.gd" id="2_camera"]
@@ -9,42 +9,24 @@
 [ext_resource type="Script" path="res://scripts/combat/spell_caster.gd" id="7_caster"]
 [ext_resource type="Script" path="res://scripts/components/hit_flash.gd" id="8_flash"]
 [ext_resource type="Script" path="res://scripts/player/interactor.gd" id="9_use"]
-[ext_resource type="Material" path="res://assets/materials/player_cloth.tres" id="10_cloth"]
-[ext_resource type="Material" path="res://assets/materials/player_skin.tres" id="11_skin"]
-[ext_resource type="Material" path="res://assets/materials/accent.tres" id="12_accent"]
-[ext_resource type="Material" path="res://assets/materials/metal.tres" id="13_metal"]
-[ext_resource type="Material" path="res://assets/materials/hitbox_debug.tres" id="14_debug"]
 [ext_resource type="Resource" path="res://assets/data/spells/mana_bolt.tres" id="15_spell"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/characters/Ranger.glb" id="16_ranger"]
+[ext_resource type="Script" path="res://scripts/animation/humanoid_animator.gd" id="17_anim"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/animations/Rig_Medium_General.glb" id="18_gen"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/animations/Rig_Medium_MovementBasic.glb" id="19_move"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/animations/Rig_Medium_CombatMelee.glb" id="20_melee"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/animations/Rig_Medium_CombatRanged.glb" id="21_ranged"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/weapons/sword_1handed.gltf" id="22_sword"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_body"]
 radius = 0.38
 height = 1.7
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
-radius = 0.38
-height = 1.7
-
-[sub_resource type="SphereMesh" id="SphereMesh_head"]
-radius = 0.24
-height = 0.48
-
-[sub_resource type="BoxMesh" id="BoxMesh_nose"]
-size = Vector3(0.1, 0.08, 0.14)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cloak"]
-size = Vector3(0.5, 0.72, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_blade"]
-size = Vector3(0.07, 0.07, 0.78)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_hurt"]
 radius = 0.46
 height = 1.85
 
 [sub_resource type="BoxShape3D" id="BoxShape_hit"]
-size = Vector3(1.15, 1.0, 1.05)
-
-[sub_resource type="BoxMesh" id="BoxMesh_debug"]
 size = Vector3(1.15, 1.0, 1.05)
 
 [sub_resource type="SphereShape3D" id="SphereShape_use"]
@@ -65,54 +47,36 @@ shape = SubResource("CapsuleShape_body")
 
 [node name="Visual" type="Node3D" parent="."]
 
-[node name="Body" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-mesh = SubResource("CapsuleMesh_body")
-material_override = ExtResource("10_cloth")
+[node name="Model" parent="Visual" instance=ExtResource("16_ranger")]
+transform = Transform3D(-0.85, 0, 0, 0, 0.85, 0, 0, 0, -0.85, 0, 0, 0)
 
-[node name="Head" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
-mesh = SubResource("SphereMesh_head")
-material_override = ExtResource("11_skin")
-
-[node name="Nose" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.28)
-mesh = SubResource("BoxMesh_nose")
-material_override = ExtResource("12_accent")
-
-[node name="Cloak" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.32)
-mesh = SubResource("BoxMesh_cloak")
-material_override = ExtResource("12_accent")
+[node name="Animator" type="Node" parent="Visual"]
+script = ExtResource("17_anim")
+model_path = NodePath("../Model")
+animation_scenes = Array[PackedScene]([ExtResource("18_gen"), ExtResource("19_move"), ExtResource("20_melee"), ExtResource("21_ranged")])
+attack_clip = "Melee_1H_Attack_Slice_Horizontal"
+cast_clip = "Ranged_Magic_Shoot"
+run_speed = 0.45
+weapon_scene = ExtResource("22_sword")
+weapon_rotation_degrees = Vector3(0, 180, 0)
+weapon_scale = Vector3(0.55, 0.55, 0.55)
 
 [node name="WeaponPivot" type="Node3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.05, -0.05)
 
-[node name="Blade" type="MeshInstance3D" parent="Visual/WeaponPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.42)
-mesh = SubResource("BoxMesh_blade")
-material_override = ExtResource("13_metal")
-
 [node name="Muzzle" type="Marker3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.9)
 
-[node name="Hitbox" type="Area3D" parent="Visual" node_paths=PackedStringArray("debug_mesh")]
+[node name="Hitbox" type="Area3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -0.95)
 collision_layer = 0
 collision_mask = 16
 monitoring = false
 monitorable = false
 script = ExtResource("3_hitbox")
-debug_mesh = NodePath("DebugMesh")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Visual/Hitbox"]
 shape = SubResource("BoxShape_hit")
-
-[node name="DebugMesh" type="MeshInstance3D" parent="Visual/Hitbox"]
-visible = false
-cast_shadow = 0
-mesh = SubResource("BoxMesh_debug")
-material_override = ExtResource("14_debug")
 
 [node name="Interactor" type="Area3D" parent="Visual" node_paths=PackedStringArray("actor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -1.05)
@@ -131,7 +95,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 script = ExtResource("2_camera")
 
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
-spring_length = 4.0
+spring_length = 4.6
 margin = 0.2
 collision_mask = 1
 shape = SubResource("SphereShape_cam")
@@ -176,6 +140,6 @@ stats = NodePath("../Stats")
 muzzle = NodePath("../Visual/Muzzle")
 spell = ExtResource("15_spell")
 
-[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("mesh")]
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("8_flash")
-mesh = NodePath("../Visual/Body")
+target = NodePath("../Visual")

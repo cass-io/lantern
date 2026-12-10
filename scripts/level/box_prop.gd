@@ -26,6 +26,13 @@ extends StaticBody3D
 		origin_at_base = value
 		_apply()
 
+## Collision stays when this is off, so a Kenney mesh can replace the box
+## without moving the shapes the player already walks on.
+@export var show_mesh: bool = true:
+	set(value):
+		show_mesh = value
+		_apply()
+
 var _owned_mesh: BoxMesh
 var _owned_shape: BoxShape3D
 
@@ -54,3 +61,4 @@ func _apply() -> void:
 	mesh_instance.position = offset
 	shape_node.position = offset
 	mesh_instance.material_override = box_material
+	mesh_instance.visible = show_mesh
