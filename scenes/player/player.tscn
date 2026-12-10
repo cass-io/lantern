@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/camera_rig.gd" id="2_camera"]
@@ -9,7 +9,6 @@
 [ext_resource type="Script" path="res://scripts/combat/spell_caster.gd" id="7_caster"]
 [ext_resource type="Script" path="res://scripts/components/hit_flash.gd" id="8_flash"]
 [ext_resource type="Script" path="res://scripts/player/interactor.gd" id="9_use"]
-[ext_resource type="Material" path="res://assets/materials/hitbox_debug.tres" id="14_debug"]
 [ext_resource type="Resource" path="res://assets/data/spells/mana_bolt.tres" id="15_spell"]
 [ext_resource type="PackedScene" path="res://assets/models/kaykit/characters/Ranger.glb" id="16_ranger"]
 [ext_resource type="Script" path="res://scripts/animation/humanoid_animator.gd" id="17_anim"]
@@ -28,9 +27,6 @@ radius = 0.46
 height = 1.85
 
 [sub_resource type="BoxShape3D" id="BoxShape_hit"]
-size = Vector3(1.15, 1.0, 1.05)
-
-[sub_resource type="BoxMesh" id="BoxMesh_debug"]
 size = Vector3(1.15, 1.0, 1.05)
 
 [sub_resource type="SphereShape3D" id="SphereShape_use"]
@@ -60,6 +56,7 @@ model_path = NodePath("../Model")
 animation_scenes = Array[PackedScene]([ExtResource("18_gen"), ExtResource("19_move"), ExtResource("20_melee"), ExtResource("21_ranged")])
 attack_clip = "Melee_1H_Attack_Slice_Horizontal"
 cast_clip = "Ranged_Magic_Shoot"
+run_speed = 0.45
 weapon_scene = ExtResource("22_sword")
 weapon_rotation_degrees = Vector3(0, 180, 0)
 weapon_scale = Vector3(0.55, 0.55, 0.55)
@@ -70,23 +67,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.05, -0.05)
 [node name="Muzzle" type="Marker3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.9)
 
-[node name="Hitbox" type="Area3D" parent="Visual" node_paths=PackedStringArray("debug_mesh")]
+[node name="Hitbox" type="Area3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -0.95)
 collision_layer = 0
 collision_mask = 16
 monitoring = false
 monitorable = false
 script = ExtResource("3_hitbox")
-debug_mesh = NodePath("DebugMesh")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Visual/Hitbox"]
 shape = SubResource("BoxShape_hit")
-
-[node name="DebugMesh" type="MeshInstance3D" parent="Visual/Hitbox"]
-visible = false
-cast_shadow = 0
-mesh = SubResource("BoxMesh_debug")
-material_override = ExtResource("14_debug")
 
 [node name="Interactor" type="Area3D" parent="Visual" node_paths=PackedStringArray("actor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -1.05)

@@ -2,6 +2,12 @@ extends CanvasLayer
 ## Player-facing bars. Finds the player through the "player" group and
 ## the interactor through "player_interactor", then listens. It does not
 ## reach into the movement code.
+##
+## Every control ignores the mouse. Container nodes default to PASS and a
+## bare Control defaults to STOP. The layout spacer fills the middle of
+## the window, which is exactly where a captured cursor sits, so those
+## clicks were consumed as GUI input and never reached the player's
+## attack / cast handler. This HUD is not a set of buttons.
 
 @onready var health_label: Label = $Margin/Rows/HealthBlock/HealthLabel
 @onready var health_bar: ProgressBar = $Margin/Rows/HealthBlock/HealthBar
@@ -14,6 +20,10 @@ extends CanvasLayer
 var _health_fill: StyleBoxFlat
 var _target: Interactable
 var _notice_time := 0.0
+var _imbuement_label: Label
+var _speed_label: Label
+var _show_speed := false
+var _player: Node
 
 const _HEALTHY := Color(0.42, 0.72, 0.4)
 const _HURT := Color(0.82, 0.32, 0.26)
@@ -25,15 +35,101 @@ func _ready() -> void:
 	prompt_label.visible = false
 	notice_label.visible = false
 	death_label.visible = false
+	_build_crosshair()
+	_build_imbuement_label()
+	_build_speed_label()
+	_ignore_pointer(self)
 	_bind_player()
 
 
+func _ignore_pointer(node: Node) -> void:
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in node.get_children():
+		_ignore_pointer(child)
+
+
+func _build_crosshair() -> void:
+	var layer := Control.new()
+	layer.name = "Crosshair"
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(layer)
+	var color := Color(0.97, 0.95, 0.88, 0.92)
+	var arm := 8.0
+	var gap := 5.0
+	var thick := 2.0
+	_add_mark(layer, Vector2(-gap - arm, -thick * 0.5), Vector2(arm, thick), color)
+	_add_mark(layer, Vector2(gap, -thick * 0.5), Vector2(arm, thick), color)
+	_add_mark(layer, Vector2(-thick * 0.5, -gap - arm), Vector2(thick, arm), color)
+	_add_mark(layer, Vector2(-thick * 0.5, gap), Vector2(thick, arm), color)
+
+
+func _add_mark(parent: Control, offset: Vector2, size: Vector2, color: Color) -> void:
+	var mark := ColorRect.new()
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.color = color
+	mark.anchor_left = 0.5
+	mark.anchor_top = 0.5
+	mark.anchor_right = 0.5
+	mark.anchor_bottom = 0.5
+	mark.offset_left = offset.x
+	mark.offset_top = offset.y
+	mark.offset_right = offset.x + size.x
+	mark.offset_bottom = offset.y + size.y
+	parent.add_child(mark)
+
+
 func _process(delta: float) -> void:
-	if _notice_time <= 0.0:
+	if _notice_time > 0.0:
+		_notice_time -= delta
+		if _notice_time <= 0.0:
+			notice_label.visible = false
+	_refresh_speed()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_speed"):
+		_show_speed = not _show_speed
+		if _speed_label != null:
+			_speed_label.visible = _show_speed
+
+
+func _build_imbuement_label() -> void:
+	_imbuement_label = Label.new()
+	_imbuement_label.name = "ImbuementLabel"
+	_imbuement_label.text = "Imbuement"
+	_imbuement_label.add_theme_font_size_override("font_size", 18)
+	_imbuement_label.add_theme_color_override("font_color", Color(0.9, 0.86, 0.75))
+	var block := get_node_or_null("Margin/Rows/HealthBlock")
+	if block != null:
+		block.add_child(_imbuement_label)
+
+
+func _build_speed_label() -> void:
+	_speed_label = Label.new()
+	_speed_label.name = "SpeedReadout"
+	_speed_label.visible = false
+	_speed_label.text = "Speed  0.0 m/s"
+	_speed_label.anchor_left = 1.0
+	_speed_label.anchor_right = 1.0
+	_speed_label.offset_left = -280.0
+	_speed_label.offset_top = 22.0
+	_speed_label.offset_right = -28.0
+	_speed_label.offset_bottom = 52.0
+	_speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_speed_label.add_theme_font_size_override("font_size", 18)
+	_speed_label.add_theme_color_override("font_color", Color(0.95, 0.92, 0.8))
+	add_child(_speed_label)
+
+
+func _refresh_speed() -> void:
+	if _speed_label == null or not _show_speed or _player == null:
 		return
-	_notice_time -= delta
-	if _notice_time <= 0.0:
-		notice_label.visible = false
+	if not _player.has_method("horizontal_speed"):
+		return
+	var speed: float = _player.call("horizontal_speed")
+	_speed_label.text = "Speed  %.1f m/s" % speed
 
 
 func _bind_player() -> void:
@@ -41,6 +137,7 @@ func _bind_player() -> void:
 	if player == null:
 		push_warning("HUD could not find a node in group 'player'.")
 		return
+	_player = player
 	var stats := player.get_node_or_null("Stats") as StatsComponent
 	if stats != null:
 		stats.health_changed.connect(_on_health_changed)
@@ -52,6 +149,13 @@ func _bind_player() -> void:
 	var caster := player.get_node_or_null("SpellCaster") as SpellCaster
 	if caster != null and caster.has_signal("cast_failed"):
 		caster.cast_failed.connect(_on_cast_failed)
+	var kit := player.get_node_or_null("Imbuements") as ImbuementController
+	if kit != null:
+		if not kit.changed.is_connected(_on_imbuement_changed):
+			kit.changed.connect(_on_imbuement_changed)
+		if not kit.failed.is_connected(_on_cast_failed):
+			kit.failed.connect(_on_cast_failed)
+		_on_imbuement_changed(kit.current())
 	var interactor := get_tree().get_first_node_in_group("player_interactor") as Interactor
 	if interactor != null:
 		interactor.target_changed.connect(_on_target_changed)
@@ -75,6 +179,16 @@ func _on_mana_changed(current: float, maximum: float) -> void:
 func _on_player_defeated() -> void:
 	death_label.visible = true
 	death_label.text = "Defeated\nThe piazza resets."
+
+
+func _on_imbuement_changed(current: Imbuement) -> void:
+	if _imbuement_label == null:
+		return
+	if current == null:
+		_imbuement_label.text = "No imbuement"
+		return
+	_imbuement_label.text = "Imbuement  %s" % current.display_name
+	_imbuement_label.add_theme_color_override("font_color", current.tint)
 
 
 func _on_cast_failed(reason: String) -> void:

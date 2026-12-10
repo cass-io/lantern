@@ -10,7 +10,7 @@ extends CharacterBody3D
 ## On death the faction board is told. The scene's [member faction_id] decides
 ## who loses standing and which rivals are pleased.
 
-enum State { IDLE, CHASE, ATTACK, DEAD }
+enum State { IDLE, CHASE, ATTACK, STAGGER, DEAD }
 
 @export var move_speed: float = 3.2
 @export var acceleration: float = 18.0
@@ -18,6 +18,7 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 @export var aggro_range: float = 8.0
 @export var leash_range: float = 16.0
 @export var attack_range: float = 1.5
+@export var stagger_time: float = 0.34
 @export var faction_id: StringName = &"veil_guild"
 @export var standing_loss_on_defeat: float = -15.0
 @export var rival_gain_on_defeat: float = 5.0
@@ -30,6 +31,7 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 @onready var body_shape: CollisionShape3D = $CollisionShape3D
 
 var _state: State = State.IDLE
+var _stagger_left := 0.0
 var _player: Node3D
 
 
@@ -61,6 +63,8 @@ func _physics_process(delta: float) -> void:
 			_tick_chase(delta, player, to_player, distance)
 		State.ATTACK:
 			_tick_attack(delta, to_player)
+		State.STAGGER:
+			_tick_stagger(delta)
 
 	move_and_slide()
 
@@ -92,6 +96,26 @@ func _tick_attack(delta: float, to_player: Vector3) -> void:
 	_brake(delta)
 	if to_player.length_squared() > 0.0001:
 		Facing.rotate_toward(visual, to_player, rotation_speed, delta)
+
+
+func _tick_stagger(delta: float) -> void:
+	_stagger_left -= delta
+	velocity.x = move_toward(velocity.x, 0.0, 5.0 * delta)
+	velocity.z = move_toward(velocity.z, 0.0, 5.0 * delta)
+	if _stagger_left > 0.0:
+		return
+	_state = State.CHASE if _find_player() != null else State.IDLE
+
+
+## Called by the hurtbox. The shove is horizontal; a small hop sells the hit.
+func apply_hit_reaction(impulse: Vector3) -> void:
+	velocity.x += impulse.x
+	velocity.z += impulse.z
+	if _state == State.DEAD:
+		return
+	velocity.y = maxf(velocity.y, 2.0)
+	_stagger_left = stagger_time
+	_state = State.STAGGER
 
 
 func _on_attack_finished() -> void:

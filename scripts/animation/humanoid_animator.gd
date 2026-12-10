@@ -1,12 +1,13 @@
 class_name HumanoidAnimator
 extends Node
-## Plays a KayKit humanoid clip from movement and combat, without root motion.
+## Plays KayKit clips on this fighter from movement, and leaves the swing to MeleeAttack.
 ##
-## The character scene and the animation files share bone names but not node
-## paths, so clips are copied onto this model's skeleton at runtime.
-## An AnimationTree state machine crossfades idle, walk, run, and air, and
-## oneshots (attack, cast, land, death) hold until the clip ends.
-## Gameplay timing stays on MeleeAttack and SpellCaster. These clips are cosmetic.
+## Clips are copied onto the model's skeleton because the animation files and the
+## character file do not share node paths. [MeleeAttack] then plays the attack
+## through its animation_player_path / swing_animation hook, so the procedural
+## blade tween stays off. Idle, run, jump, and cast are driven here and yield
+## while that hook is playing. The held sword follows the hand, and it hides
+## when the weapon pivot hides, which is how a throw and a recall take the blade.
 
 const _LOOP_CLIPS: PackedStringArray = [
 	"Idle_A", "Idle_B", "Walking_A", "Walking_B", "Walking_C",
@@ -19,10 +20,10 @@ const _LOOP_CLIPS: PackedStringArray = [
 @export var walk_clip := "Walking_A"
 @export var run_clip := "Running_A"
 @export var air_clip := "Jump_Idle"
-@export var land_clip := "Jump_Land"
-@export var attack_clip := "Melee_1H_Attack_Slice_Horizontal"
 @export var cast_clip := "Ranged_Magic_Shoot"
+@export var attack_clip := "Melee_1H_Attack_Slice_Horizontal"
 @export var death_clip := "Death_A"
+## Horizontal speed at which locomotion uses [member run_clip] instead of [member walk_clip].
 @export var run_speed := 7.0
 
 @export var hand_bone := "handslot.r"
@@ -34,7 +35,7 @@ const _LOOP_CLIPS: PackedStringArray = [
 @export var show_crystal := false
 @export var chest_bone := "chest"
 @export var crystal_material: Material
-@export var crystal_offset := Vector3(0.0, 0.02, 0.12)
+@export var crystal_offset := Vector3(0.0, 0.08, -0.24)
 @export var crystal_radius := 0.1
 
 @export var clay_shader: Shader
@@ -42,14 +43,12 @@ const _LOOP_CLIPS: PackedStringArray = [
 var _model: Node3D
 var _body: CharacterBody3D
 var _anim: AnimationPlayer
-var _tree: AnimationTree
-var _playback: AnimationNodeStateMachinePlayback
 var _clips: Dictionary = {}
-var _state := ""
-var _locked := ""
-var _lock_left := 0.0
+var _weapon: Node3D
+var _pivot: Node3D
 var _dead := false
-var _was_airborne := false
+var _cast_left := 0.0
+var _current := ""
 
 
 func _ready() -> void:
@@ -66,114 +65,89 @@ func _ready() -> void:
 	_anim = _adopt_animations(skeleton)
 	_attach_weapon(skeleton)
 	_attach_crystal(skeleton)
-	_build_tree()
-	var melee := _body.get_node_or_null("Melee") as MeleeAttack
-	if melee != null:
-		melee.attack_started.connect(_on_attack)
+	_bind_melee()
+	_pivot = _body.get_node_or_null("Visual/WeaponPivot") as Node3D
 	var spells := _body.get_node_or_null("SpellCaster") as SpellCaster
 	if spells != null and cast_clip != "":
 		spells.cast_succeeded.connect(_on_cast)
 	var stats := _body.get_node_or_null("Stats") as StatsComponent
 	if stats != null:
 		stats.died.connect(play_death)
+	_play(idle_clip, 0.0)
 
 
 func _physics_process(delta: float) -> void:
-	if _dead or _body == null or _playback == null:
+	_sync_weapon()
+	if _dead or _anim == null or _body == null:
 		return
-	if _locked != "":
-		_lock_left -= delta
-		if _lock_left > 0.0:
-			return
-		_locked = ""
-	var airborne := not _body.is_on_floor()
-	if airborne:
-		_was_airborne = true
-		_go("air")
+	var melee := _body.get_node_or_null("Melee") as MeleeAttack
+	if melee != null and melee.is_attacking():
+		_cast_left = 0.0
+		_current = ""
 		return
-	if _was_airborne:
-		_was_airborne = false
-		if _has("land"):
-			_lock("land")
-			return
+	if _cast_left > 0.0:
+		_cast_left = maxf(0.0, _cast_left - delta)
+		return
+	if not _body.is_on_floor():
+		_play(air_clip, 0.12)
+		return
 	var speed := Vector2(_body.velocity.x, _body.velocity.z).length()
 	if speed >= run_speed:
-		_go("run")
+		_play(run_clip, 0.16)
 	elif speed > 0.35:
-		_go("walk")
+		_play(walk_clip, 0.16)
 	else:
-		_go("idle")
+		_play(idle_clip, 0.18)
 
 
 func play_death() -> void:
-	if _dead:
+	if _dead or _anim == null:
 		return
 	_dead = true
-	_locked = "death"
-	_lock_left = 100.0
-	_go("death", true)
-
-
-func _on_attack() -> void:
-	if _dead or not _has("attack"):
-		return
-	_lock("attack")
+	_cast_left = 0.0
+	_play(death_clip, 0.05)
 
 
 func _on_cast(_spell: Spell) -> void:
-	if _dead or not _has("cast"):
+	if _dead:
 		return
-	_lock("cast")
-
-
-func _lock(state: String) -> void:
-	_locked = state
-	_lock_left = _clip_length(state)
-	_go(state, true)
-
-
-func _go(state: String, restart: bool = false) -> void:
-	if _playback == null or not _has(state):
+	var full := _full(cast_clip)
+	if full == "":
 		return
-	if not restart and _state == state:
+	_current = ""
+	_anim.play(full, 0.06)
+	_current = cast_clip
+	_cast_left = _anim.get_animation(full).length
+
+
+func _bind_melee() -> void:
+	var melee := _body.get_node_or_null("Melee") as MeleeAttack
+	if melee == null or _anim == null:
 		return
-	_state = state
-	if restart:
-		_playback.start(state)
-	else:
-		_playback.travel(state)
+	melee.animation_player_path = _body.get_path_to(_anim)
+	var full := _full(attack_clip)
+	if full != "":
+		melee.swing_animation = StringName(full)
 
 
-func _has(state: String) -> bool:
-	return _clips.has(_clip_key(state))
+func _play(short_name: String, blend: float) -> void:
+	if short_name == _current:
+		return
+	var full := _full(short_name)
+	if full == "":
+		return
+	_current = short_name
+	_anim.play(full, blend)
 
 
-func _clip_key(state: String) -> String:
-	match state:
-		"idle":
-			return idle_clip
-		"walk":
-			return walk_clip
-		"run":
-			return run_clip
-		"air":
-			return air_clip
-		"land":
-			return land_clip
-		"attack":
-			return attack_clip
-		"cast":
-			return cast_clip
-		"death":
-			return death_clip
-	return ""
+func _full(short_name: String) -> String:
+	return str(_clips.get(short_name, ""))
 
 
-func _clip_length(state: String) -> float:
-	var full: String = _clips.get(_clip_key(state), "")
-	if full == "" or _anim == null or not _anim.has_animation(full):
-		return 0.35
-	return maxf(_anim.get_animation(full).length, 0.15)
+func _sync_weapon() -> void:
+	if _weapon == null or _pivot == null:
+		return
+	_weapon.visible = _pivot.visible
 
 
 func _fighter() -> CharacterBody3D:
@@ -188,10 +162,11 @@ func _fighter() -> CharacterBody3D:
 func _adopt_animations(skeleton: Skeleton3D) -> AnimationPlayer:
 	var player := AnimationPlayer.new()
 	player.name = "AnimationPlayer"
-	# glTF clips are relative to the AnimationPlayer's parent, which is root_node.
+	# glTF clips are relative to the AnimationPlayer's parent.
 	player.root_node = NodePath("..")
 	_model.add_child(player)
 	var target := _track_root_path(player, skeleton)
+	var library := AnimationLibrary.new()
 	for packed in animation_scenes:
 		if packed == null:
 			continue
@@ -203,8 +178,9 @@ func _adopt_animations(skeleton: Skeleton3D) -> AnimationPlayer:
 			inst.queue_free()
 			continue
 		var source_path := _track_root_path(src, src_skeleton)
-		var library := AnimationLibrary.new()
 		for anim_name in src.get_animation_list():
+			if library.has_animation(anim_name):
+				continue
 			var copied: Animation = src.get_animation(anim_name).duplicate(true)
 			_retarget(copied, source_path, target)
 			if copied.get_track_count() == 0:
@@ -214,13 +190,11 @@ func _adopt_animations(skeleton: Skeleton3D) -> AnimationPlayer:
 			else:
 				copied.loop_mode = Animation.LOOP_NONE
 			library.add_animation(anim_name, copied)
-			_clips[anim_name] = anim_name
-		var lib_name := "clips%d" % player.get_animation_library_list().size()
-		if library.get_animation_list().size() > 0:
-			player.add_animation_library(lib_name, library)
-			for anim_name in library.get_animation_list():
-				_clips[anim_name] = "%s/%s" % [lib_name, anim_name]
 		inst.queue_free()
+	if library.get_animation_list().size() > 0:
+		player.add_animation_library("kay", library)
+		for anim_name in library.get_animation_list():
+			_clips[anim_name] = "kay/%s" % anim_name
 	return player
 
 
@@ -241,47 +215,6 @@ func _retarget(anim: Animation, from_path: String, to_path: String) -> void:
 			anim.track_set_path(index, NodePath(to_path + suffix))
 		else:
 			anim.remove_track(index)
-
-
-func _build_tree() -> void:
-	var machine := AnimationNodeStateMachine.new()
-	var states: PackedStringArray = ["idle", "walk", "run", "air", "land", "attack", "cast", "death"]
-	for state in states:
-		if not _has(state):
-			continue
-		var node := AnimationNodeAnimation.new()
-		node.animation = StringName(_clips[_clip_key(state)])
-		machine.add_node(state, node)
-	for from_state in states:
-		if not machine.has_node(from_state):
-			continue
-		for to_state in states:
-			if from_state == to_state or not machine.has_node(to_state):
-				continue
-			var transition := AnimationNodeStateMachineTransition.new()
-			transition.xfade_time = 0.08 if from_state in ["attack", "cast", "land", "death"] else 0.16
-			transition.switch_mode = AnimationNodeStateMachineTransition.SWITCH_MODE_IMMEDIATE
-			machine.add_transition(from_state, to_state, transition)
-	if machine.has_node("idle"):
-		var into := AnimationNodeStateMachineTransition.new()
-		into.xfade_time = 0.0
-		machine.add_transition("Start", "idle", into)
-	_tree = AnimationTree.new()
-	_tree.name = "AnimationTree"
-	_model.add_child(_tree)
-	_tree.anim_player = _tree.get_path_to(_anim)
-	_tree.tree_root = machine
-	_tree.active = true
-	# Playback exists only after the tree is in the scene and active.
-	call_deferred("_start_idle")
-
-
-func _start_idle() -> void:
-	if _tree == null:
-		return
-	_playback = _tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
-	if _playback != null and not _dead:
-		_go("idle", true)
 
 
 func _apply_clay(root: Node) -> void:
@@ -309,6 +242,7 @@ func _attach_weapon(skeleton: Skeleton3D) -> void:
 	weapon.position = weapon_position
 	weapon.rotation_degrees = weapon_rotation_degrees
 	weapon.scale = weapon_scale
+	_weapon = weapon
 
 
 func _attach_crystal(skeleton: Skeleton3D) -> void:

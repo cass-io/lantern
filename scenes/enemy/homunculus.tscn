@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemy/enemy.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="2_hitbox"]
@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/components/stats_component.gd" id="4_stats"]
 [ext_resource type="Script" path="res://scripts/combat/melee_attack.gd" id="5_melee"]
 [ext_resource type="Script" path="res://scripts/components/hit_flash.gd" id="6_flash"]
-[ext_resource type="Material" path="res://assets/materials/hitbox_debug.tres" id="9_debug"]
 [ext_resource type="PackedScene" path="res://assets/models/kaykit/characters/Rogue.glb" id="10_rogue"]
 [ext_resource type="Script" path="res://scripts/animation/humanoid_animator.gd" id="11_anim"]
 [ext_resource type="PackedScene" path="res://assets/models/kaykit/animations/Rig_Medium_General.glb" id="12_gen"]
@@ -24,9 +23,6 @@ radius = 0.48
 height = 1.7
 
 [sub_resource type="BoxShape3D" id="BoxShape_hit"]
-size = Vector3(1.0, 0.9, 0.95)
-
-[sub_resource type="BoxMesh" id="BoxMesh_debug"]
 size = Vector3(1.0, 0.9, 0.95)
 
 [node name="Homunculus" type="CharacterBody3D" groups=["enemy"]]
@@ -65,23 +61,16 @@ clay_shader = ExtResource("15_clay")
 [node name="WeaponPivot" type="Node3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.9, -0.05)
 
-[node name="Hitbox" type="Area3D" parent="Visual" node_paths=PackedStringArray("debug_mesh")]
+[node name="Hitbox" type="Area3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -0.85)
 collision_layer = 0
 collision_mask = 8
 monitoring = false
 monitorable = false
 script = ExtResource("2_hitbox")
-debug_mesh = NodePath("DebugMesh")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Visual/Hitbox"]
 shape = SubResource("BoxShape_hit")
-
-[node name="DebugMesh" type="MeshInstance3D" parent="Visual/Hitbox"]
-visible = false
-cast_shadow = 0
-mesh = SubResource("BoxMesh_debug")
-material_override = ExtResource("9_debug")
 
 [node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("stats")]
 collision_layer = 16

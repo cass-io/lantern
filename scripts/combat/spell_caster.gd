@@ -33,12 +33,17 @@ func try_cast(direction: Vector3) -> bool:
 	_cooldown_left = spell.cooldown
 	var projectile := spell.projectile_scene.instantiate() as Projectile
 	if projectile == null:
+		stats.restore_mana(spell.mana_cost)
 		return false
 	_host().add_child(projectile)
-	var aim := Vector3(direction.x, 0.0, direction.z)
+	var aim := direction
 	if aim.length_squared() < 0.0001:
 		aim = -muzzle.global_transform.basis.z
-	projectile.launch(muzzle.global_position, aim, spell.damage, spell.speed, stats.get_parent())
+	aim = aim.normalized()
+	# A short step out of the muzzle keeps the first ray from starting
+	# inside the caster's body. The bolt still leaves from the hand.
+	var origin := muzzle.global_position + aim * 0.18
+	projectile.launch(origin, aim, spell.damage, spell.speed, spell.max_range, stats.get_parent())
 	cast_succeeded.emit(spell)
 	return true
 
