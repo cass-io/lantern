@@ -43,8 +43,9 @@ func _ready() -> void:
 	if camera != null:
 		_rest_fov = camera.fov
 	_apply_shoulder(1.0)
-	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Headless cannot capture a cursor. The flag still starts "captured" so
+	# clicks are attacks, which is what a freshly started game does.
+	DialogueManager.capture_cursor()
 
 
 func is_aiming() -> bool:
@@ -57,10 +58,12 @@ func swap_shoulder() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		DialogueManager.release_cursor()
 
 
 func _process(delta: float) -> void:
+	if DialogueManager.blocks_gameplay():
+		return
 	var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if look.length_squared() > 0.0001:
 		_add_look(look.x * gamepad_look_speed * delta, look.y * gamepad_look_speed * delta)
@@ -78,21 +81,27 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if DialogueManager.blocks_gameplay():
+		return
 	if event.is_action_pressed("shoulder_swap"):
 		swap_shoulder()
 
 
 func _input(event: InputEvent) -> void:
+	# Dialogue and the journal own the cursor. A click there is a choice,
+	# not a recapture, and it must not be marked handled before the UI sees it.
+	if DialogueManager.blocks_gameplay():
+		return
 	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		DialogueManager.release_cursor()
 		get_viewport().set_input_as_handled()
 		return
 	# A click while the cursor is free recaptures it and is not an attack.
-	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if event is InputEventMouseButton and event.pressed and DialogueManager.cursor_released():
+		DialogueManager.capture_cursor()
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and not DialogueManager.cursor_released():
 		_add_look(event.relative.x * mouse_sensitivity, event.relative.y * mouse_sensitivity)
 
 

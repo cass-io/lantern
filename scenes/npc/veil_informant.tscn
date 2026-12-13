@@ -1,0 +1,50 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/npc.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/animation/humanoid_animator.gd" id="2_anim"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/characters/Rogue.glb" id="3_model"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/animations/Rig_Medium_General.glb" id="4_gen"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/veil_informant.tres" id="5_dlg"]
+
+[sub_resource type="SphereShape3D" id="SphereShape_use"]
+radius = 1.75
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_body"]
+radius = 0.4
+height = 1.7
+
+[node name="VeilInformant" type="Area3D" groups=["interactable", "npc"]]
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+monitorable = true
+script = ExtResource("1_npc")
+speaker_name = "Ivo Quill"
+dialogue = ExtResource("5_dlg")
+visual_path = NodePath("Visual")
+prompt = "Talk to Ivo Quill"
+home_yaw_degrees = 200.0
+
+[node name="UseShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("SphereShape_use")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape_body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("3_model")]
+transform = Transform3D(-0.85, 0, 0, 0, 0.85, 0, 0, 0, -0.85, 0, 0, 0)
+
+[node name="Animator" type="Node" parent="Visual"]
+script = ExtResource("2_anim")
+model_path = NodePath("../Model")
+animation_scenes = Array[PackedScene]([ExtResource("4_gen")])
+idle_clip = "Idle_B"
+cast_clip = ""

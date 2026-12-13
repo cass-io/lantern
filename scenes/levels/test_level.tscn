@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://scripts/level/test_level.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/props/box_prop.tscn" id="2_box"]
@@ -19,6 +19,10 @@
 [ext_resource type="Material" path="res://assets/materials/wood_pbr.tres" id="17_clay"]
 [ext_resource type="Texture2D" path="res://assets/textures/polyhaven/kloofendal_48d_partly_cloudy_puresky_2k.hdr" id="18_sky"]
 [ext_resource type="PackedScene" path="res://scenes/props/town_shell.tscn" id="19_shell"]
+[ext_resource type="PackedScene" path="res://scenes/npc/mason_keeper.tscn" id="20_mason"]
+[ext_resource type="PackedScene" path="res://scenes/npc/veil_informant.tscn" id="21_veil"]
+[ext_resource type="PackedScene" path="res://scenes/npc/watch_officer.tscn" id="22_watch"]
+[ext_resource type="PackedScene" path="res://scenes/props/conduit.tscn" id="23_conduit"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_sky"]
 panorama = ExtResource("18_sky")
@@ -234,5 +238,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 8)
 
 [node name="Homunculus" parent="." instance=ExtResource("10_enemy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0.3, -3.5)
+
+[node name="NPCs" type="Node3D" parent="."]
+
+[node name="MasonKeeper" parent="NPCs" instance=ExtResource("20_mason")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 5.8)
+
+[node name="VeilInformant" parent="NPCs" instance=ExtResource("21_veil")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 0, 6.6)
+
+[node name="WatchOfficer" parent="NPCs" instance=ExtResource("22_watch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, 12.4)
+
+[node name="Conduit" parent="." instance=ExtResource("23_conduit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0, 3.0)
 
 [node name="HUD" parent="." instance=ExtResource("11_hud")]

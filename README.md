@@ -2,9 +2,13 @@
 
 A small, readable Godot 4 starter for a third-person action RPG. You get a character who can move, look, fight, cast one spell, and change a courtyard. The courtyard is dressed as a renaissance piazza: plaster, columns, a fountain, a door, and mana-crystal street lamps.
 
-It is a foundation, not a finished game. The longer vision — guilds, jobs, enchantments, alchemy, a city that remembers you — is sketched in [GAME_DESIGN.md](GAME_DESIGN.md).
+It is a foundation, not a finished game. The longer vision — guilds, jobs, enchantments, alchemy, a city that remembers you — is sketched in [GAME_DESIGN.md](GAME_DESIGN.md). The first gig is already in the square: a cracked mana conduit, three faction contacts, and a choice the piazza keeps.
 
 ![The piazza, with the ranger and the clay homunculus](docs/screenshot.png)
+
+![Serla Vetch offers the gig](docs/dialogue.png)
+
+![The conduit braced for the Masons: warm gold in the stone](docs/conduit_stabilized.png)
 
 The figures, buildings, and ground are freely licensed models and textures. Names, authors, source pages, and licenses are in [CREDITS.md](CREDITS.md). The look is stylized and low-poly: KayKit characters, Kenney's fantasy town kit, ambientCG surfaces where a kit has no texture of its own, and a Poly Haven sky.
 
@@ -28,7 +32,7 @@ From this folder, with the Godot binary on your `PATH`:
 godot --path .
 ```
 
-A headless check of movement, combat, mana, factions, and interaction:
+A headless check of movement, combat, mana, factions, dialogue, two gig endings, and interaction:
 
 ```bash
 godot --headless --path . --scene res://tests/smoke_test.tscn
@@ -52,8 +56,10 @@ It prints `SMOKE_OK` and exits 0 when the checks pass. That scene is not part of
 | Swap shoulder | C | Right stick click |
 | Imbuements | 1 2 3, or the scroll wheel | D-pad left / right |
 | Recall the sword | R | D-pad down |
-| Interact | E | Y |
-| Faction standings | F1 | Back |
+| Interact / talk | E | Y |
+| Dialogue choices | 1 2 3 4, or click the line. E or Enter confirms the highlighted line | D-pad up / down, A confirms |
+| Leave a conversation | Esc | B |
+| Journal (gigs and standings) | J or F1 | Back |
 | Speed readout | F3 | |
 | Free the cursor | Esc | |
 
@@ -63,7 +69,7 @@ On the ground, movement is an ordinary run. In the air, turning the camera while
 
 **1 / 2 / 3** pick Recall, Flame, and Abjuration. The active name is under the mana bar. Recall's right click throws the sword (and recalls it if it is already out); **R** calls it back along a path that cuts. With the sword gone, the swing is a weak punch. Flame's slash spends mana and throws a burning crescent. Hold block on Abjuration for a pearlescent hex dome that drinks mana and shatters when the pool is empty. On the other imbuements, block is a short parry and then a guard. Spell numbers live on `assets/data/spells/mana_bolt.tres`. Imbuement numbers live on `assets/data/imbuements/`.
 
-Mana regenerates on its own. The HUD ignores the mouse on purpose: the layout spacer fills the middle of the window, and a control there would swallow the captured cursor's clicks before they reached combat.
+Mana regenerates on its own. The HUD ignores the mouse on purpose: the layout spacer fills the middle of the window, and a control there would swallow the captured cursor's clicks before they reached combat. The dialogue panel and the journal do the same whenever they are closed. Opening either one frees the cursor and pauses movement, look, and combat. Closing it captures the cursor again, and left click is a swing.
 
 ## What to try
 
@@ -71,7 +77,27 @@ Walk toward the fountain. The clay figure with a violet core is a homunculus of 
 
 The wooden door in the plaster wall opens with **E**. The two crystal lamps can be drained for mana or relit for a mana cost. The left side of the square has a ramp up to a small loggia.
 
-Falling off the world, or losing all health, reloads the piazza. Faction numbers reset on that reload on purpose: `FactionManager` is an autoload and would otherwise remember the last fight. See the comment in `scripts/level/test_level.gd`.
+### The Cracked Conduit
+
+West of the fountain, a cracked mana-crystal conduit is shaking the paving and feeding the homunculus. Three people already have a stake in it.
+
+- **Serla Vetch**, conduit keeper for the Masons' Guild, stands just west of the crack. Sandstone clothes, no sword. She offers the gig and wants the stone braced.
+- **Ivo Quill**, informant for the Guild of the Veil, is the hooded figure on the east side of the square. He wants the crack siphoned.
+- **Captain Renn** of the City Watch stands toward the south edge, blue-grey and armed. He wants the conduit sealed.
+
+Walk up and press **E**. The line at the bottom of the screen is the conversation. Numbered replies can be clicked, or chosen with **1–4**. **E**, Enter, or gamepad **A** confirms the highlighted line. The D-pad moves that highlight. **Esc** or **B** leaves without picking. While the panel is up you cannot walk or swing.
+
+Taking Vetch's job puts **The Cracked Conduit** under the health bars. You can finish it in her conversation, in Quill's, in Renn's, or by using the conduit itself. The square keeps whichever ending you pick:
+
+| Ending | What the square does | Standings, from neutral |
+| --- | --- | --- |
+| Brace it for the Masons | Warm gold, steady. The cracks close and a gold ring sits in the paving. | Masons +16, Watch +6, Veil −6 |
+| Siphon it for the Veil | Violet and flickering. The stone stays split. | Veil +16, Watch −12, Masons −8 |
+| Seal it for the Watch | Cool blue-white, capped, and quiet. | Watch +16, Masons +8, Veil −12 |
+
+**J** or **F1** opens the journal: the gig, how it ended, and the faction board. Talk to all three again. Their answer depends on the ending and on whether your standing with them is warm or hostile. A line that requires the guild to already trust you stays hidden until it does.
+
+Falling off the world, or losing all health, reloads the piazza. Faction numbers, the gig, and the conduit all reset on that reload on purpose: the autoloads would otherwise remember the last run. See the comment in `scripts/level/test_level.gd`.
 
 ## Project structure
 
@@ -80,17 +106,21 @@ scenes/
   levels/test_level.tscn    the piazza (main scene)
   player/player.tscn         body, camera, melee, spell, interaction
   enemy/homunculus.tscn      the same fighter brain, different mesh and faction
-  props/                     columns, fountain, arch, door, lamp, cypress, resizable box
+  npc/                       Vetch, Quill, and Renn (KayKit bodies, idle clips)
+  props/                     columns, fountain, arch, door, lamp, conduit, cypress, resizable box
   combat/projectile.tscn     the mana bolt
-  ui/hud.tscn                health, mana, prompt, faction overlay
+  ui/hud.tscn                health, mana, prompt, dialogue, journal
 scripts/
   player/                    movement, orbit camera, interactor
   enemy/enemy.gd             idle / chase / attack
   animation/                 KayKit clips; melee plays the swing through its animation hook
   combat/                    hitbox, hurtbox, melee timing, Spell resource, projectile
   components/                Stats (health + mana) and the hit flash
-  interaction/               Interactable, Door, CrystalLamp
+  interaction/               Interactable, Door, CrystalLamp, Npc, Conduit
+  dialogue/                  node, choice, condition, and effect resources, plus the autoload
+  quests/                    Quest resource and the QuestManager autoload (state and world flags)
   factions/                  Faction resource and the FactionManager autoload
+  ui/                        HUD, dialogue panel, journal
   level/                     the resizable box prop and the level script
   movement/facing.gd         yaw helper (characters face along -Z)
 assets/
@@ -99,8 +129,10 @@ assets/
   textures/                  paving, plaster, wood, and the HDRI sky
   materials/                 PBR surfaces plus the flat colors still used by the bolt and crystals
   data/factions/             Veil, Masons, City Watch
+  data/quests/               The Cracked Conduit
+  data/dialogue/             the three contacts, the conduit, and the shared effects
   data/spells/mana_bolt.tres
-tests/smoke_test.tscn        headless checks
+tests/smoke_test.tscn        headless checks, including two gig endings
 ```
 
 One scene per thing you place in the world. Components are child nodes with their own scripts, not inherited player/enemy blobs. The HUD and the homunculus find the player through the `player` group and then listen to signals. They do not keep a hard reference to the player script.
@@ -116,7 +148,7 @@ Set in Project Settings and mirrored by `scripts/combat/physics_layers.gd`:
 | 3 | enemy | the homunculus body |
 | 4 | player_hurtbox | where enemy swings connect |
 | 5 | enemy_hurtbox | where your swing and mana bolt connect |
-| 6 | interactable | door and lamps (Press E) |
+| 6 | interactable | door, lamps, the three contacts, and the conduit (Press E) |
 
 The camera's `SpringArm3D` only collides with the world layer, so it shortens instead of passing through a wall, and it does not get pushed by the player capsule.
 
@@ -125,20 +157,20 @@ The camera's `SpringArm3D` only collides with the world layer, so it shortens in
 - **Camera-relative movement.** `scripts/player/player.gd` reads the yaw of `CameraRig`, not the pitched camera, so looking up does not make "forward" point at the sky. The visual mesh turns toward the move direction; the camera does not.
 - **A swing is a timer plus a volume.** `MeleeAttack` enables the `Hitbox` only during the active frames. The blade tween (or an optional `AnimationPlayer` clip, via `animation_player_path`) is the visible swing. A generated arc shows in front of the fighter either way, so combat does not depend on a particular mesh.
 - **Spells are data.** `Spell` is a Resource. `SpellCaster` spends mana and spawns whatever projectile scene the resource points at. A later enchantment can duplicate `mana_bolt.tres` and change the numbers.
-- **Press E.** `Interactable` is an area. `Interactor` (in front of the character) picks the nearest one. `Door` and `CrystalLamp` override the effect.
-- **Factions.** `Faction` resources describe who likes whom. `FactionManager` (autoload) stores your reputation as a number. Defeating a fighter calls `note_defeat`, which lowers that faction and nudges its rivals.
+- **Press E.** `Interactable` is an area. `Interactor` (in front of the character) picks the nearest one. `Door`, `CrystalLamp`, `Npc`, and `Conduit` override the effect. An NPC idles if a clip is available and turns to face you while the line is open.
+- **Dialogue is data.** A `Dialogue` resource lists nodes. Each node has choices. A choice can require a quest state, a faction standing, or a world flag, and it can start or advance a quest, change standing, or set a flag. `DialogueManager` plays the resource. The panel is the only new control that takes the mouse, and only while it is open.
+- **Gigs are data.** `Quest` resources live in `assets/data/quests/`. `QuestManager` stores active, completed, and failed, plus string world flags. The conduit reads `conduit_outcome` and changes its light. The journal (J or F1) lists gigs, outcomes, and standings.
+- **Factions.** `Faction` resources describe who likes whom. `FactionManager` (autoload) stores your reputation as a number. Defeating a fighter calls `note_defeat`, which lowers that faction and nudges its rivals. A dialogue effect calls `add_reputation` the same way.
 
 ## Roadmap
 
 The full loop is written up in [GAME_DESIGN.md](GAME_DESIGN.md). In the order that builds on what is already here:
 
-1. **Save and load.** Stop resetting reputation in the level script. Write reputation, player position, lamp state, and door state to `user://`.
-2. **Dialogue with consequences.** A contact in the piazza offers a job. The choice changes reputation the same way a defeat does.
-3. **Guild jobs.** A job is a resource: giver faction, place, success and failure standing changes. This is the fixer/gig loop.
-4. **Attributes, skills, and XP.** Extend `StatsComponent` with a level and a few skills. Melee damage and spell cost read from it.
-5. **Alchemy.** Recipes consume materials and produce items, potions, or a modified `Spell` resource.
-6. **Enchantments and a homunculus companion.** An enchantment is data that adjusts a `Spell` or a stat. A companion is another scene that follows the player and uses the same `Stats` / `Hurtbox` pieces.
-7. **More of the city.** Navigation regions so fighters walk around the fountain. Further districts. Mana-crystal transit between them, using the same interact prompt as the lamps.
-8. **Root motion.** The ranger plays idle, run, jump, a sword slice, and a cast. The homunculus plays walk, a punch, and death. The slice and the punch go through `MeleeAttack`'s animation hook. Movement is still code, and the collision shapes are still the gameplay. Root motion can wait until that loop is worth it.
+1. **Save and load.** Stop resetting reputation, quests, and world flags in the level script. Write those, player position, lamp state, door state, and the conduit outcome to `user://`.
+2. **Attributes, skills, and XP.** Extend `StatsComponent` with a level and a few skills. Melee damage, spell cost, and dialogue conditions read from it.
+3. **Alchemy.** Recipes consume materials and produce items, potions, or a modified `Spell` resource.
+4. **Enchantments and a homunculus companion.** An enchantment is data that adjusts a `Spell` or a stat. A companion is another scene that follows the player and uses the same `Stats` / `Hurtbox` pieces.
+5. **More of the city.** Navigation regions so fighters walk around the fountain. Further districts. Mana-crystal transit between them, using the same interact prompt as the lamps.
+6. **Root motion.** The ranger plays idle, run, jump, a sword slice, and a cast. The homunculus plays walk, a punch, and death. The slice and the punch go through `MeleeAttack`'s animation hook. Movement is still code, and the collision shapes are still the gameplay. Root motion can wait until that loop is worth it.
 
 Inventory can land with alchemy (a bag of resources and equipped enchantments). Elves, masons, clerks, and cooks are people in those districts, not extra combat types.

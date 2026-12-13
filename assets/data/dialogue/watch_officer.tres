@@ -1,0 +1,134 @@
+[gd_resource type="Resource" script_class="Dialogue" load_steps=29 format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue.gd" id="1_dlg"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_node.gd" id="2_node"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_choice.gd" id="3_choice"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_condition.gd" id="4_cond"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_effect.gd" id="5_effect"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/flag_sealed.tres" id="fx_flag"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/done_sealed.tres" id="fx_done"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_watch_p16.tres" id="fx_watch"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_masons_p8.tres" id="fx_masons"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_veil_m12.tres" id="fx_veil"]
+
+[sub_resource type="Resource" id="Cond_not_started"]
+script = ExtResource("4_cond")
+kind = 0
+quest_id = &"cracked_conduit"
+quest_state = &"not_started"
+
+[sub_resource type="Resource" id="Cond_active"]
+script = ExtResource("4_cond")
+kind = 0
+quest_id = &"cracked_conduit"
+quest_state = &"active"
+
+[sub_resource type="Resource" id="Cond_done"]
+script = ExtResource("4_cond")
+kind = 0
+quest_id = &"cracked_conduit"
+quest_state = &"completed"
+
+[sub_resource type="Resource" id="Cond_seal"]
+script = ExtResource("4_cond")
+kind = 2
+flag_id = &"conduit_outcome"
+flag_value = "sealed"
+
+[sub_resource type="Resource" id="Cond_stable"]
+script = ExtResource("4_cond")
+kind = 2
+flag_id = &"conduit_outcome"
+flag_value = "stabilized"
+
+[sub_resource type="Resource" id="Cond_siphon"]
+script = ExtResource("4_cond")
+kind = 2
+flag_id = &"conduit_outcome"
+flag_value = "siphoned"
+
+[sub_resource type="Resource" id="Cond_friend"]
+script = ExtResource("4_cond")
+kind = 1
+faction_id = &"city_watch"
+compare = 0
+standing = 10.0
+
+[sub_resource type="Resource" id="Cond_hostile"]
+script = ExtResource("4_cond")
+kind = 1
+faction_id = &"city_watch"
+compare = 1
+standing = -10.0
+
+[sub_resource type="Resource" id="Choice_seal"]
+script = ExtResource("3_choice")
+text = "I'll seal it for the Watch."
+next_id = &"sealed_now"
+effects = Array[ExtResource("5_effect")]([ExtResource("fx_flag"), ExtResource("fx_done"), ExtResource("fx_watch"), ExtResource("fx_masons"), ExtResource("fx_veil")])
+
+[sub_resource type="Resource" id="Choice_decide"]
+script = ExtResource("3_choice")
+text = "I'll decide at the stone."
+
+[sub_resource type="Resource" id="Node_friend"]
+script = ExtResource("2_node")
+id = &"react_seal_friend"
+speaker = "Captain Renn"
+text = "Blue-white and quiet. You sealed it. The Watch counts that as keeping the peace, and your standing shows it."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_seal"), SubResource("Cond_friend")])
+
+[sub_resource type="Resource" id="Node_seal"]
+script = ExtResource("2_node")
+id = &"react_seal"
+speaker = "Captain Renn"
+text = "The seal holds. That is the lawful end of a cracked conduit."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_seal")])
+
+[sub_resource type="Resource" id="Node_stable"]
+script = ExtResource("2_node")
+id = &"react_stabilize"
+speaker = "Captain Renn"
+text = "You braced it instead of sealing it. The light is gold, the stone is quieter, and the Watch can live with a mason's repair."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_stable")])
+
+[sub_resource type="Resource" id="Node_siphon_angry"]
+script = ExtResource("2_node")
+id = &"react_siphon_angry"
+speaker = "Captain Renn"
+text = "You siphoned a civic crystal for the Veil. That is unlicensed magic in a public square. The Watch will not pretend otherwise."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_siphon"), SubResource("Cond_hostile")])
+
+[sub_resource type="Resource" id="Node_siphon"]
+script = ExtResource("2_node")
+id = &"react_siphon"
+speaker = "Captain Renn"
+text = "Violet and flickering. You fed a guild with the city's mana. I hope the standing you lost was worth the favor."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_siphon")])
+
+[sub_resource type="Resource" id="Node_pitch"]
+script = ExtResource("2_node")
+id = &"pitch"
+speaker = "Captain Renn"
+text = "The square is not a quarry for mages. Seal the conduit. Cool, closed, and no more fuel for that homunculus. The masons can rebuild after. The Veil can do without."
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_seal"), SubResource("Choice_decide")])
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_active")])
+
+[sub_resource type="Resource" id="Node_sealed_now"]
+script = ExtResource("2_node")
+id = &"sealed_now"
+speaker = "Captain Renn"
+text = "Then seal it. I want that light cool and finished before the next bell."
+
+[sub_resource type="Resource" id="Node_idle"]
+script = ExtResource("2_node")
+id = &"idle"
+speaker = "Captain Renn"
+text = "Captain Renn, City Watch. A cracked conduit is a public danger. If the masons offer you the work, the lawful end is a seal, not a workshop's straw in the city's vein."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_not_started")])
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"watch_officer"
+entries = Array[StringName]([&"react_seal_friend", &"react_seal", &"react_stabilize", &"react_siphon_angry", &"react_siphon", &"pitch", &"idle"])
+nodes = Array[ExtResource("2_node")]([SubResource("Node_friend"), SubResource("Node_seal"), SubResource("Node_stable"), SubResource("Node_siphon_angry"), SubResource("Node_siphon"), SubResource("Node_pitch"), SubResource("Node_sealed_now"), SubResource("Node_idle")])

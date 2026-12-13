@@ -1,0 +1,210 @@
+[gd_resource type="Resource" script_class="Dialogue" load_steps=43 format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue.gd" id="1_dlg"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_node.gd" id="2_node"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_choice.gd" id="3_choice"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_condition.gd" id="4_cond"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_effect.gd" id="5_effect"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/start_cracked.tres" id="fx_start"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/advance_cracked.tres" id="fx_advance"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/flag_stabilized.tres" id="fx_flag"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/done_stabilized.tres" id="fx_done"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_masons_p16.tres" id="fx_masons"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_watch_p6.tres" id="fx_watch"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_veil_m6.tres" id="fx_veil"]
+
+[sub_resource type="Resource" id="Cond_not_started"]
+script = ExtResource("4_cond")
+kind = 0
+quest_id = &"cracked_conduit"
+quest_state = &"not_started"
+
+[sub_resource type="Resource" id="Cond_active"]
+script = ExtResource("4_cond")
+kind = 0
+quest_id = &"cracked_conduit"
+quest_state = &"active"
+
+[sub_resource type="Resource" id="Cond_done"]
+script = ExtResource("4_cond")
+kind = 0
+quest_id = &"cracked_conduit"
+quest_state = &"completed"
+
+[sub_resource type="Resource" id="Cond_stable"]
+script = ExtResource("4_cond")
+kind = 2
+flag_id = &"conduit_outcome"
+flag_value = "stabilized"
+
+[sub_resource type="Resource" id="Cond_siphon"]
+script = ExtResource("4_cond")
+kind = 2
+flag_id = &"conduit_outcome"
+flag_value = "siphoned"
+
+[sub_resource type="Resource" id="Cond_seal"]
+script = ExtResource("4_cond")
+kind = 2
+flag_id = &"conduit_outcome"
+flag_value = "sealed"
+
+[sub_resource type="Resource" id="Cond_warm"]
+script = ExtResource("4_cond")
+kind = 1
+faction_id = &"masons"
+compare = 0
+standing = 10.0
+
+[sub_resource type="Resource" id="Cond_angry"]
+script = ExtResource("4_cond")
+kind = 1
+faction_id = &"masons"
+compare = 1
+standing = -5.0
+
+[sub_resource type="Resource" id="Cond_trusted"]
+script = ExtResource("4_cond")
+kind = 1
+faction_id = &"masons"
+compare = 0
+standing = 20.0
+
+[sub_resource type="Resource" id="Cond_seal_ok"]
+script = ExtResource("4_cond")
+kind = 1
+faction_id = &"masons"
+compare = 0
+standing = 5.0
+
+[sub_resource type="Resource" id="Choice_take"]
+script = ExtResource("3_choice")
+text = "I'll take it."
+next_id = &"accepted"
+effects = Array[ExtResource("5_effect")]([ExtResource("fx_start"), ExtResource("fx_advance")])
+
+[sub_resource type="Resource" id="Choice_who"]
+script = ExtResource("3_choice")
+text = "Who else is asking?"
+next_id = &"rivals"
+
+[sub_resource type="Resource" id="Choice_refuse"]
+script = ExtResource("3_choice")
+text = "Not my square."
+next_id = &"refused"
+
+[sub_resource type="Resource" id="Choice_trusted"]
+script = ExtResource("3_choice")
+text = "The guild already counts me as one of theirs."
+next_id = &"accepted"
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_trusted")])
+effects = Array[ExtResource("5_effect")]([ExtResource("fx_start"), ExtResource("fx_advance")])
+
+[sub_resource type="Resource" id="Choice_brace"]
+script = ExtResource("3_choice")
+text = "I'll brace it now."
+next_id = &"braced"
+effects = Array[ExtResource("5_effect")]([ExtResource("fx_flag"), ExtResource("fx_done"), ExtResource("fx_masons"), ExtResource("fx_watch"), ExtResource("fx_veil")])
+
+[sub_resource type="Resource" id="Choice_look"]
+script = ExtResource("3_choice")
+text = "I'll look at the stone myself."
+
+[sub_resource type="Resource" id="Choice_take_again"]
+script = ExtResource("3_choice")
+text = "I'll take the job."
+next_id = &"accepted"
+effects = Array[ExtResource("5_effect")]([ExtResource("fx_start"), ExtResource("fx_advance")])
+
+[sub_resource type="Resource" id="Choice_think"]
+script = ExtResource("3_choice")
+text = "I'll think about it."
+
+[sub_resource type="Resource" id="Node_offer"]
+script = ExtResource("2_node")
+id = &"offer"
+speaker = "Serla Vetch"
+text = "Serla Vetch. I keep the conduits for the Masons' Guild. This one is cracked, and the bleed is walking into that clay thing by the fountain. Take the job and make the stone safe."
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_take"), SubResource("Choice_who"), SubResource("Choice_refuse"), SubResource("Choice_trusted")])
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_not_started")])
+
+[sub_resource type="Resource" id="Node_rivals"]
+script = ExtResource("2_node")
+id = &"rivals"
+speaker = "Serla Vetch"
+text = "The Veil wants the mana. The Watch wants the crack sealed and nobody fed. Both of them will talk to you. The stone still needs a brace."
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_take_again"), SubResource("Choice_think")])
+
+[sub_resource type="Resource" id="Node_refused"]
+script = ExtResource("2_node")
+id = &"refused"
+speaker = "Serla Vetch"
+text = "Then keep your distance when the paving jumps. I'll be here."
+
+[sub_resource type="Resource" id="Node_accepted"]
+script = ExtResource("2_node")
+id = &"accepted"
+speaker = "Serla Vetch"
+text = "Good. The conduit sits west of the fountain. Brace it, siphon it, or seal it — but the guild is paying you to brace it. Decide once."
+
+[sub_resource type="Resource" id="Node_working"]
+script = ExtResource("2_node")
+id = &"working"
+speaker = "Serla Vetch"
+text = "The crack is still breathing. Brace it for the guild and the joints will hold. Or walk over and choose something worse."
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_brace"), SubResource("Choice_look")])
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_active")])
+
+[sub_resource type="Resource" id="Node_braced"]
+script = ExtResource("2_node")
+id = &"braced"
+speaker = "Serla Vetch"
+text = "Then it's done. Warm gold should sit in the joints, and the square should sound like stone again."
+
+[sub_resource type="Resource" id="Node_gold"]
+script = ExtResource("2_node")
+id = &"react_gold"
+speaker = "Serla Vetch"
+text = "Warm gold in the joints, and the paving has gone quiet. You chose the stone. The guild will remember the standing you earned."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_stable"), SubResource("Cond_warm")])
+
+[sub_resource type="Resource" id="Node_gold_cool"]
+script = ExtResource("2_node")
+id = &"react_gold_cool"
+speaker = "Serla Vetch"
+text = "The brace holds, even if the guild is not sure of you yet. Gold light, quiet stone. That part you did right."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_stable")])
+
+[sub_resource type="Resource" id="Node_siphon_angry"]
+script = ExtResource("2_node")
+id = &"react_siphon_angry"
+speaker = "Serla Vetch"
+text = "You siphoned a civic conduit. The stone is still cracked, and the guild is done being polite about it."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_siphon"), SubResource("Cond_angry")])
+
+[sub_resource type="Resource" id="Node_siphon"]
+script = ExtResource("2_node")
+id = &"react_siphon"
+speaker = "Serla Vetch"
+text = "You handed the bleed to the Veil. The square still ticks. Don't ask the masons to thank you."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_siphon")])
+
+[sub_resource type="Resource" id="Node_seal_pleased"]
+script = ExtResource("2_node")
+id = &"react_seal_pleased"
+speaker = "Serla Vetch"
+text = "Sealed. Cold light, but the crack is shut and the stone can be rebuilt. The Watch did us a favor, and so did you."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_seal"), SubResource("Cond_seal_ok")])
+
+[sub_resource type="Resource" id="Node_seal"]
+script = ExtResource("2_node")
+id = &"react_seal"
+speaker = "Serla Vetch"
+text = "The seal holds. Not the brace I asked for, but the square is quieter."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_seal")])
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"mason_keeper"
+entries = Array[StringName]([&"react_gold", &"react_gold_cool", &"react_siphon_angry", &"react_siphon", &"react_seal_pleased", &"react_seal", &"working", &"offer"])
+nodes = Array[ExtResource("2_node")]([SubResource("Node_offer"), SubResource("Node_rivals"), SubResource("Node_refused"), SubResource("Node_accepted"), SubResource("Node_working"), SubResource("Node_braced"), SubResource("Node_gold"), SubResource("Node_gold_cool"), SubResource("Node_siphon_angry"), SubResource("Node_siphon"), SubResource("Node_seal_pleased"), SubResource("Node_seal")])

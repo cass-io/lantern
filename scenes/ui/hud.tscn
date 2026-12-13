@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/ui/faction_overlay.gd" id="2_factions"]
+[ext_resource type="Script" path="res://scripts/ui/dialogue_ui.gd" id="3_dialogue"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_track"]
 bg_color = Color(0.08, 0.07, 0.06, 0.72)
@@ -115,7 +116,7 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 14
-text = "WASD  Shift sprint  Space jump  LMB melee  RMB bolt/throw  Q block  1-3 imbuements  C shoulder  V aim  F3 speed"
+text = "WASD move  E talk  LMB melee  RMB bolt  J journal  F1 standings  1-3 imbuements"
 
 [node name="Prompt" type="Label" parent="."]
 visible = false
@@ -182,10 +183,10 @@ visible = false
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -420.0
+offset_left = -480.0
 offset_top = 24.0
 offset_right = -24.0
-offset_bottom = 280.0
+offset_bottom = 560.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_panel")
@@ -193,6 +194,19 @@ script = ExtResource("2_factions")
 
 [node name="Readout" type="Label" parent="Standings"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
 theme_override_font_sizes/font_size = 15
-text = "Standings"
+text = "Journal"
+autowrap_mode = 3
+
+[node name="Dialogue" type="Control" parent="."]
+visible = false
+mouse_filter = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_dialogue")
