@@ -22,7 +22,10 @@ var _target: Interactable
 var _notice_time := 0.0
 var _imbuement_label: Label
 var _speed_label: Label
+var _objective_label: Label
+var _crosshair: Control
 var _show_speed := false
+var _prompt_hidden_for_ui := false
 var _player: Node
 
 const _HEALTHY := Color(0.42, 0.72, 0.4)
@@ -38,8 +41,12 @@ func _ready() -> void:
 	_build_crosshair()
 	_build_imbuement_label()
 	_build_speed_label()
+	_build_objective()
 	_ignore_pointer(self)
 	_bind_player()
+	if not QuestManager.quest_changed.is_connected(_on_quest_changed):
+		QuestManager.quest_changed.connect(_on_quest_changed)
+	_on_quest_changed(&"")
 
 
 func _ignore_pointer(node: Node) -> void:
@@ -55,6 +62,7 @@ func _build_crosshair() -> void:
 	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(layer)
+	_crosshair = layer
 	var color := Color(0.97, 0.95, 0.88, 0.92)
 	var arm := 8.0
 	var gap := 5.0
@@ -86,6 +94,17 @@ func _process(delta: float) -> void:
 		if _notice_time <= 0.0:
 			notice_label.visible = false
 	_refresh_speed()
+	var talking := DialogueManager.blocks_gameplay()
+	if _crosshair != null:
+		_crosshair.visible = not talking
+	if talking:
+		if prompt_label.visible:
+			prompt_label.visible = false
+			_prompt_hidden_for_ui = true
+	elif _prompt_hidden_for_ui:
+		_prompt_hidden_for_ui = false
+		if _target != null and is_instance_valid(_target):
+			_on_prompt_changed(_target.get_prompt())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -104,6 +123,45 @@ func _build_imbuement_label() -> void:
 	var block := get_node_or_null("Margin/Rows/HealthBlock")
 	if block != null:
 		block.add_child(_imbuement_label)
+
+
+func _build_objective() -> void:
+	_objective_label = Label.new()
+	_objective_label.name = "Objective"
+	_objective_label.visible = false
+	_objective_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_objective_label.anchor_left = 0.5
+	_objective_label.anchor_right = 0.5
+	_objective_label.offset_left = -280.0
+	_objective_label.offset_top = 22.0
+	_objective_label.offset_right = 280.0
+	_objective_label.offset_bottom = 96.0
+	_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_objective_label.add_theme_font_size_override("font_size", 18)
+	_objective_label.add_theme_color_override("font_color", Color(0.98, 0.9, 0.7))
+	_objective_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_objective_label.add_theme_constant_override("shadow_offset_x", 1)
+	_objective_label.add_theme_constant_override("shadow_offset_y", 1)
+	add_child(_objective_label)
+
+
+func _on_quest_changed(quest_id: StringName) -> void:
+	if _objective_label == null:
+		return
+	var lines := PackedStringArray()
+	for quest in QuestManager.active_quests():
+		lines.append(quest.title)
+		var objective := QuestManager.objective_text(quest.id)
+		if objective != "":
+			lines.append(objective)
+	_objective_label.text = "\n".join(lines)
+	_objective_label.visible = not lines.is_empty()
+	if quest_id != &"" and QuestManager.state_name(quest_id) == "completed":
+		var note := QuestManager.outcome_text(quest_id)
+		if note != "":
+			notice_label.text = note
+			notice_label.visible = true
+			_notice_time = 3.5
 
 
 func _build_speed_label() -> void:

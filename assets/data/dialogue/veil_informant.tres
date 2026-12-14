@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="Dialogue" load_steps=31 format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue.gd" id="1_dlg"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_node.gd" id="2_node"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_choice.gd" id="3_choice"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_condition.gd" id="4_cond"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_effect.gd" id="5_effect"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/flag_siphoned.tres" id="fx_flag"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/done_siphoned.tres" id="fx_done"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_veil_p16.tres" id="fx_veil"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_watch_m12.tres" id="fx_watch"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_masons_m8.tres" id="fx_masons"]
+
+[sub_resource type="Resource" id="Cond_not_started"]
+script = ExtResource("4_cond")
+kind = 0
+quest_id = &"cracked_conduit"
+quest_state = &"not_started"
+
+[sub_resource type="Resource" id="Cond_active"]
+script = ExtResource("4_cond")
+kind = 0
+quest_id = &"cracked_conduit"
+quest_state = &"active"
+
+[sub_resource type="Resource" id="Cond_done"]
+script = ExtResource("4_cond")
+kind = 0
+quest_id = &"cracked_conduit"
+quest_state = &"completed"
+
+[sub_resource type="Resource" id="Cond_siphon"]
+script = ExtResource("4_cond")
+kind = 2
+flag_id = &"conduit_outcome"
+flag_value = "siphoned"
+
+[sub_resource type="Resource" id="Cond_stable"]
+script = ExtResource("4_cond")
+kind = 2
+flag_id = &"conduit_outcome"
+flag_value = "stabilized"
+
+[sub_resource type="Resource" id="Cond_seal"]
+script = ExtResource("4_cond")
+kind = 2
+flag_id = &"conduit_outcome"
+flag_value = "sealed"
+
+[sub_resource type="Resource" id="Cond_friend"]
+script = ExtResource("4_cond")
+kind = 1
+faction_id = &"veil_guild"
+compare = 0
+standing = 10.0
+
+[sub_resource type="Resource" id="Cond_hostile"]
+script = ExtResource("4_cond")
+kind = 1
+faction_id = &"veil_guild"
+compare = 1
+standing = -10.0
+
+[sub_resource type="Resource" id="Choice_siphon"]
+script = ExtResource("3_choice")
+text = "I'll siphon it for the Veil."
+next_id = &"siphoned_now"
+effects = Array[ExtResource("5_effect")]([ExtResource("fx_flag"), ExtResource("fx_done"), ExtResource("fx_veil"), ExtResource("fx_watch"), ExtResource("fx_masons")])
+
+[sub_resource type="Resource" id="Choice_decide"]
+script = ExtResource("3_choice")
+text = "I'll decide at the stone."
+
+[sub_resource type="Resource" id="Node_friend"]
+script = ExtResource("2_node")
+id = &"react_siphon_friend"
+speaker = "Ivo Quill"
+text = "Violet, and flickering, and ours. You siphoned it clean. The Veil's standing with you is the sort that opens workshops."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_siphon"), SubResource("Cond_friend")])
+
+[sub_resource type="Resource" id="Node_siphon"]
+script = ExtResource("2_node")
+id = &"react_siphon"
+speaker = "Ivo Quill"
+text = "The overflow came to us. Violet light, a living flicker. That was the right theft."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_siphon")])
+
+[sub_resource type="Resource" id="Node_stable"]
+script = ExtResource("2_node")
+id = &"react_stabilize"
+speaker = "Ivo Quill"
+text = "Gold mortar. You buried a vein to please a mason. The Veil felt that."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_stable")])
+
+[sub_resource type="Resource" id="Node_seal_hostile"]
+script = ExtResource("2_node")
+id = &"react_seal_hostile"
+speaker = "Ivo Quill"
+text = "Sealed, and you were already against us. Cool light, a dead crystal. Do not expect the workshops to forget."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_seal"), SubResource("Cond_hostile")])
+
+[sub_resource type="Resource" id="Node_seal"]
+script = ExtResource("2_node")
+id = &"react_seal"
+speaker = "Ivo Quill"
+text = "The Watch's seal. Blue-white and finished. A vein closed is a vein we cannot use."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_done"), SubResource("Cond_seal")])
+
+[sub_resource type="Resource" id="Node_hostile_active"]
+script = ExtResource("2_node")
+id = &"hostile_active"
+speaker = "Ivo Quill"
+text = "You have the Veil's anger on you already. The vein is not a gift I hand to someone who breaks our work. Decide at the stone, if you must, without my blessing."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_active"), SubResource("Cond_hostile")])
+
+[sub_resource type="Resource" id="Node_pitch"]
+script = ExtResource("2_node")
+id = &"pitch"
+speaker = "Ivo Quill"
+text = "The mason sent you. Good. Siphon the conduit and the overflow comes to the Veil. The homunculus starves, the crystal lives, and the square stops shaking. Their brace only buries a resource."
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_siphon"), SubResource("Choice_decide")])
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_active")])
+
+[sub_resource type="Resource" id="Node_siphoned_now"]
+script = ExtResource("2_node")
+id = &"siphoned_now"
+speaker = "Ivo Quill"
+text = "Then it's ours. Watch the light go violet. That flicker is the vein, still working."
+
+[sub_resource type="Resource" id="Node_hostile_idle"]
+script = ExtResource("2_node")
+id = &"hostile_idle"
+speaker = "Ivo Quill"
+text = "You are known, and not kindly. Come back when the guild has less reason to shut a door."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_not_started"), SubResource("Cond_hostile")])
+
+[sub_resource type="Resource" id="Node_idle"]
+script = ExtResource("2_node")
+id = &"idle"
+speaker = "Ivo Quill"
+text = "Ivo Quill. I listen for the Guild of the Veil. That crack is a vein, not a wound. When someone offers you the job, remember the mana is worth more than the mortar."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_not_started")])
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"veil_informant"
+entries = Array[StringName]([&"react_siphon_friend", &"react_siphon", &"react_stabilize", &"react_seal_hostile", &"react_seal", &"hostile_active", &"pitch", &"hostile_idle", &"idle"])
+nodes = Array[ExtResource("2_node")]([SubResource("Node_friend"), SubResource("Node_siphon"), SubResource("Node_stable"), SubResource("Node_seal_hostile"), SubResource("Node_seal"), SubResource("Node_hostile_active"), SubResource("Node_pitch"), SubResource("Node_siphoned_now"), SubResource("Node_hostile_idle"), SubResource("Node_idle")])

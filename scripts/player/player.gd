@@ -79,7 +79,7 @@ func _ensure_imbuements() -> ImbuementController:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _alive:
+	if _gameplay_blocked() or not _alive:
 		return
 	if event.is_action_pressed("interact"):
 		interactor.try_interact()
@@ -107,7 +107,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	# Mouse clicks while the cursor is released are handled by the camera rig
 	# (it recaptures). Gamepad attack and cast still arrive here.
-	if event is InputEventMouseButton and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseButton and DialogueManager.cursor_released():
 		return
 	if Input.is_action_pressed("block"):
 		return
@@ -122,6 +122,10 @@ func _physics_process(delta: float) -> void:
 		return
 	if global_position.y < FALL_LIMIT:
 		stats.take_damage(stats.current_health)
+		return
+
+	if _gameplay_blocked():
+		_tick_blocked(delta)
 		return
 
 	_tick_block(delta)
@@ -169,6 +173,20 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if is_on_floor() and not grounded and _wavedash_left > 0.0:
 		_begin_slide()
+
+
+func _gameplay_blocked() -> bool:
+	return DialogueManager.blocks_gameplay()
+
+
+func _tick_blocked(delta: float) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, 24.0 * delta)
+	velocity.z = move_toward(velocity.z, 0.0, 24.0 * delta)
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
 
 
 func horizontal_speed() -> float:

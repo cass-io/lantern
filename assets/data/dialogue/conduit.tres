@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="Dialogue" load_steps=37 format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue.gd" id="1_dlg"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_node.gd" id="2_node"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_choice.gd" id="3_choice"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_condition.gd" id="4_cond"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_effect.gd" id="5_effect"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/flag_stabilized.tres" id="fx_flag_s"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/done_stabilized.tres" id="fx_done_s"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_masons_p16.tres" id="fx_masons_s"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_watch_p6.tres" id="fx_watch_s"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_veil_m6.tres" id="fx_veil_s"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/flag_siphoned.tres" id="fx_flag_v"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/done_siphoned.tres" id="fx_done_v"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_veil_p16.tres" id="fx_veil_v"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_watch_m12.tres" id="fx_watch_v"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_masons_m8.tres" id="fx_masons_v"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/flag_sealed.tres" id="fx_flag_w"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/done_sealed.tres" id="fx_done_w"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_watch_p16.tres" id="fx_watch_w"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_masons_p8.tres" id="fx_masons_w"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/fx/rep_veil_m12.tres" id="fx_veil_w"]
+
+[sub_resource type="Resource" id="Cond_active"]
+script = ExtResource("4_cond")
+kind = 0
+quest_id = &"cracked_conduit"
+quest_state = &"active"
+
+[sub_resource type="Resource" id="Cond_open"]
+script = ExtResource("4_cond")
+kind = 2
+flag_id = &"conduit_outcome"
+flag_value = ""
+
+[sub_resource type="Resource" id="Cond_stable"]
+script = ExtResource("4_cond")
+kind = 2
+flag_id = &"conduit_outcome"
+flag_value = "stabilized"
+
+[sub_resource type="Resource" id="Cond_siphon"]
+script = ExtResource("4_cond")
+kind = 2
+flag_id = &"conduit_outcome"
+flag_value = "siphoned"
+
+[sub_resource type="Resource" id="Cond_seal"]
+script = ExtResource("4_cond")
+kind = 2
+flag_id = &"conduit_outcome"
+flag_value = "sealed"
+
+[sub_resource type="Resource" id="Choice_brace"]
+script = ExtResource("3_choice")
+text = "Stabilize it for the Masons."
+next_id = &"done_gold"
+effects = Array[ExtResource("5_effect")]([ExtResource("fx_flag_s"), ExtResource("fx_done_s"), ExtResource("fx_masons_s"), ExtResource("fx_watch_s"), ExtResource("fx_veil_s")])
+
+[sub_resource type="Resource" id="Choice_siphon"]
+script = ExtResource("3_choice")
+text = "Siphon it for the Veil."
+next_id = &"done_violet"
+effects = Array[ExtResource("5_effect")]([ExtResource("fx_flag_v"), ExtResource("fx_done_v"), ExtResource("fx_veil_v"), ExtResource("fx_watch_v"), ExtResource("fx_masons_v")])
+
+[sub_resource type="Resource" id="Choice_seal"]
+script = ExtResource("3_choice")
+text = "Seal it for the Watch."
+next_id = &"done_seal"
+effects = Array[ExtResource("5_effect")]([ExtResource("fx_flag_w"), ExtResource("fx_done_w"), ExtResource("fx_watch_w"), ExtResource("fx_masons_w"), ExtResource("fx_veil_w")])
+
+[sub_resource type="Resource" id="Node_gold"]
+script = ExtResource("2_node")
+id = &"after_gold"
+speaker = "Cracked conduit"
+text = "Warm gold sits in the joints. The crack is a brace now."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_stable")])
+
+[sub_resource type="Resource" id="Node_violet"]
+script = ExtResource("2_node")
+id = &"after_violet"
+speaker = "Cracked conduit"
+text = "Violet, and it flickers. The vein is being drunk."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_siphon")])
+
+[sub_resource type="Resource" id="Node_seal"]
+script = ExtResource("2_node")
+id = &"after_seal"
+speaker = "Cracked conduit"
+text = "Blue-white and shut. The seal drinks nothing and gives nothing."
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_seal")])
+
+[sub_resource type="Resource" id="Node_choose"]
+script = ExtResource("2_node")
+id = &"choose"
+speaker = "Cracked conduit"
+text = "Heat leaks through the split. Stone dust lifts and settles. Three workings will take, and only one of them will."
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_brace"), SubResource("Choice_siphon"), SubResource("Choice_seal")])
+conditions = Array[ExtResource("4_cond")]([SubResource("Cond_active"), SubResource("Cond_open")])
+
+[sub_resource type="Resource" id="Node_done_gold"]
+script = ExtResource("2_node")
+id = &"done_gold"
+speaker = "Cracked conduit"
+text = "The joints take the brace. Warm gold settles into the square."
+
+[sub_resource type="Resource" id="Node_done_violet"]
+script = ExtResource("2_node")
+id = &"done_violet"
+speaker = "Cracked conduit"
+text = "Violet takes the crack. The vein flickers, and the overflow is gone to the Veil."
+
+[sub_resource type="Resource" id="Node_done_seal"]
+script = ExtResource("2_node")
+id = &"done_seal"
+speaker = "Cracked conduit"
+text = "A cool seal closes over the crystal. Blue-white, and finished."
+
+[sub_resource type="Resource" id="Node_untouched"]
+script = ExtResource("2_node")
+id = &"untouched"
+speaker = "Cracked conduit"
+text = "It ticks like a bad heart. You don't yet have the work that would let you touch it."
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"cracked_conduit"
+entries = Array[StringName]([&"after_gold", &"after_violet", &"after_seal", &"choose", &"untouched"])
+nodes = Array[ExtResource("2_node")]([SubResource("Node_gold"), SubResource("Node_violet"), SubResource("Node_seal"), SubResource("Node_choose"), SubResource("Node_done_gold"), SubResource("Node_done_violet"), SubResource("Node_done_seal"), SubResource("Node_untouched")])

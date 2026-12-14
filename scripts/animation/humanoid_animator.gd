@@ -39,6 +39,8 @@ const _LOOP_CLIPS: PackedStringArray = [
 @export var crystal_radius := 0.1
 
 @export var clay_shader: Shader
+@export var clay_dark := Color(0.42, 0.26, 0.16)
+@export var clay_light := Color(0.80, 0.55, 0.38)
 
 var _model: Node3D
 var _body: CharacterBody3D
@@ -54,8 +56,8 @@ var _current := ""
 func _ready() -> void:
 	_model = get_node_or_null(model_path) as Node3D
 	_body = _fighter()
-	if _model == null or _body == null:
-		push_warning("HumanoidAnimator is missing its model or body.")
+	if _model == null:
+		push_warning("HumanoidAnimator is missing its model.")
 		return
 	_apply_clay(_model)
 	var skeleton := _model.find_child("Skeleton3D", true, false) as Skeleton3D
@@ -65,20 +67,24 @@ func _ready() -> void:
 	_anim = _adopt_animations(skeleton)
 	_attach_weapon(skeleton)
 	_attach_crystal(skeleton)
-	_bind_melee()
-	_pivot = _body.get_node_or_null("Visual/WeaponPivot") as Node3D
-	var spells := _body.get_node_or_null("SpellCaster") as SpellCaster
-	if spells != null and cast_clip != "":
-		spells.cast_succeeded.connect(_on_cast)
-	var stats := _body.get_node_or_null("Stats") as StatsComponent
-	if stats != null:
-		stats.died.connect(play_death)
+	if _body != null:
+		_bind_melee()
+		_pivot = _body.get_node_or_null("Visual/WeaponPivot") as Node3D
+		var spells := _body.get_node_or_null("SpellCaster") as SpellCaster
+		if spells != null and cast_clip != "":
+			spells.cast_succeeded.connect(_on_cast)
+		var stats := _body.get_node_or_null("Stats") as StatsComponent
+		if stats != null:
+			stats.died.connect(play_death)
 	_play(idle_clip, 0.0)
 
 
 func _physics_process(delta: float) -> void:
 	_sync_weapon()
-	if _dead or _anim == null or _body == null:
+	if _dead or _anim == null:
+		return
+	if _body == null:
+		_play(idle_clip, 0.2)
 		return
 	var melee := _body.get_node_or_null("Melee") as MeleeAttack
 	if melee != null and melee.is_attacking():
@@ -227,6 +233,8 @@ func _apply_clay(root: Node) -> void:
 		painted.shader = clay_shader
 		if current is StandardMaterial3D and current.albedo_texture != null:
 			painted.set_shader_parameter("albedo_tex", current.albedo_texture)
+		painted.set_shader_parameter("clay_dark", Vector3(clay_dark.r, clay_dark.g, clay_dark.b))
+		painted.set_shader_parameter("clay_light", Vector3(clay_light.r, clay_light.g, clay_light.b))
 		mesh.material_override = painted
 
 

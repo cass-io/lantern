@@ -1,6 +1,8 @@
 extends PanelContainer
-## Debug view of the faction board. Toggle with the toggle_standings action (F1).
-## This is a developer overlay, not the in-world reputation UI a contact would use.
+## Journal for gigs and the faction board. J or F1 toggles it.
+## The panel ignores the mouse even while it is open: it is a readout, and
+## a control that caught clicks would swallow them the way the old HUD spacer did.
+## Opening it still frees the cursor and pauses movement and combat.
 
 @onready var readout: Label = $Readout
 
@@ -10,16 +12,28 @@ var _shown := false
 func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	readout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	readout.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if not FactionManager.reputation_changed.is_connected(_on_reputation_changed):
 		FactionManager.reputation_changed.connect(_on_reputation_changed)
+	if not QuestManager.quest_changed.is_connected(_on_quest_changed):
+		QuestManager.quest_changed.connect(_on_quest_changed)
 	_rebuild()
 
 
+func is_open() -> bool:
+	return _shown
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("toggle_standings"):
+	if DialogueManager.is_open():
+		return
+	var toggle := event.is_action_pressed("toggle_standings") or event.is_action_pressed("toggle_journal")
+	if not toggle:
 		return
 	_shown = not _shown
 	visible = _shown
+	DialogueManager.set_journal_open(_shown)
 	if _shown:
 		_rebuild()
 	get_viewport().set_input_as_handled()
@@ -29,9 +43,36 @@ func _on_reputation_changed(_faction_id: StringName, _value: float) -> void:
 	_rebuild()
 
 
+func _on_quest_changed(_quest_id: StringName) -> void:
+	_rebuild()
+
+
 func _rebuild() -> void:
 	var lines: PackedStringArray = PackedStringArray()
-	lines.append("Standings  (F1)")
+	lines.append("Journal    (J or F1)")
+	lines.append("")
+	lines.append("Gigs")
+	var tracked := QuestManager.tracked_quests()
+	if tracked.is_empty():
+		lines.append("No gigs yet. Talk to someone in the square.")
+	else:
+		for quest in tracked:
+			var state := QuestManager.state_name(quest.id)
+			lines.append("%s    %s" % [quest.title, state])
+			if state == "active":
+				var objective := QuestManager.objective_text(quest.id)
+				if objective != "":
+					lines.append("  %s" % objective)
+			elif state == "completed":
+				var outcome := QuestManager.outcome_text(quest.id)
+				if outcome != "":
+					lines.append("  %s" % outcome)
+				elif QuestManager.outcome_id(quest.id) != "":
+					lines.append("  Outcome: %s" % QuestManager.outcome_id(quest.id))
+			elif state == "failed":
+				lines.append("  Failed.")
+	lines.append("")
+	lines.append("Standings")
 	for faction in FactionManager.all_factions():
 		var value := FactionManager.get_reputation(faction.id)
 		var attitude := FactionManager.attitude_toward_player(faction.id)

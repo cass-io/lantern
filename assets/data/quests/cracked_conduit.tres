@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Quest" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Obj_heard"]
+script = ExtResource("2_obj")
+id = &"heard"
+text = "Answer the conduit keeper."
+
+[sub_resource type="Resource" id="Obj_decide"]
+script = ExtResource("2_obj")
+id = &"decide"
+text = "Decide the cracked conduit: brace it, siphon it, or seal it."
+
+[resource]
+script = ExtResource("1_quest")
+id = &"cracked_conduit"
+title = "The Cracked Conduit"
+summary = "A cracked mana-crystal conduit is splitting the piazza's stonework and feeding the homunculus by the fountain."
+giver = "Serla Vetch"
+faction_id = &"masons"
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_heard"), SubResource("Obj_decide")])
+outcome_summaries = {
+"stabilized": "Braced for the Masons. Warm gold light, and the stonework holds.",
+"siphoned": "Siphoned for the Veil. Violet, flickering, and the guild took the overflow.",
+"sealed": "Sealed for the Watch. Cool blue-white light, and the vein is shut."
+}

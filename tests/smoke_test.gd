@@ -1,5 +1,5 @@
 extends Node
-## Headless check for movement, combat, mana, factions, and interaction.
+## Headless check for movement, combat, mana, factions, dialogue, the conduit gig, and interaction.
 ##
 ##   godot --headless --path . --scene res://tests/smoke_test.tscn
 ##
@@ -14,6 +14,11 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	# Headless boots a 64×64 surface. Dialogue is anchored to a real window,
+	# so give the test the same viewport the game uses or the choices sit off-screen.
+	DisplayServer.window_set_size(Vector2i(1280, 720))
+	get_tree().root.size = Vector2i(1280, 720)
+	await get_tree().process_frame
 	var level := (load("res://scenes/levels/test_level.tscn") as PackedScene).instantiate()
 	add_child(level)
 	for _i in 20:
@@ -26,7 +31,7 @@ func _run() -> void:
 		_finish()
 		return
 
-	for action in ["move_forward", "jump", "sprint", "attack", "cast", "interact", "toggle_standings", "block", "aim", "shoulder_swap", "dodge", "recall", "imbuement_1", "imbuement_next", "toggle_speed"]:
+	for action in ["move_forward", "jump", "sprint", "attack", "cast", "interact", "toggle_standings", "toggle_journal", "block", "aim", "shoulder_swap", "dodge", "recall", "imbuement_1", "imbuement_next", "toggle_speed"]:
 		_check(InputMap.has_action(action), "InputMap is missing '%s'." % action)
 
 	var camera := player.get_node_or_null("CameraRig/SpringArm3D/Camera3D") as Camera3D
@@ -114,6 +119,7 @@ func _run() -> void:
 
 	await _check_combat_input(level, player, enemy, enemy_stats, melee, forward)
 	await _check_imbuements(level, player, enemy, enemy_stats, melee, forward)
+	await _check_gig(level, player, enemy, enemy_stats, melee)
 
 	var loss: float = enemy.standing_loss_on_defeat
 	var gain: float = enemy.rival_gain_on_defeat
@@ -266,6 +272,274 @@ func _check_combat_input(level: Node, player: CharacterBody3D, enemy: CharacterB
 	var mana_bar := hud.get_node("Margin/Rows/HealthBlock/ManaBar") as ProgressBar
 	_check(is_equal_approx(health_bar.value, player_stats.current_health), "The health bar should track the player's health.")
 	_check(is_equal_approx(mana_bar.value, player_stats.current_mana), "The mana bar should track the player's mana.")
+
+
+## Two endings of The Cracked Conduit, the dialogue UI, and a click to attack afterwards.
+func _check_gig(level: Node, player: CharacterBody3D, enemy: CharacterBody3D, enemy_stats: StatsComponent, melee: MeleeAttack) -> void:
+	Input.action_release("block")
+	Input.action_release("move_forward")
+	Input.action_release("aim")
+	var interactor := player.get_node("Visual/Interactor") as Interactor
+	var mason := level.get_node("NPCs/MasonKeeper") as Npc
+	var veil := level.get_node("NPCs/VeilInformant") as Npc
+	var watch := level.get_node("NPCs/WatchOfficer") as Npc
+	var conduit := level.get_node("Conduit") as Conduit
+	var dialogue := level.get_node("HUD/Dialogue")
+	FactionManager.reset_reputation()
+	QuestManager.reset()
+	for _i in 5:
+		await get_tree().physics_frame
+
+	_check(get_tree().get_nodes_in_group("npc").size() == 3, "The piazza should have three talkable contacts.")
+	for npc in [mason, veil, watch]:
+		var anim := npc.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		_check(anim != null and anim.is_playing() and str(anim.current_animation).contains("Idle"), "%s should be playing an idle clip." % npc.name)
+
+	await _stand_at(player, mason)
+	_check(interactor.get_target() == mason, "Standing at the conduit keeper should offer that conversation.")
+	var home_visual := mason.get_node("Visual") as Node3D
+	var home_yaw := home_visual.rotation.y
+	interactor.try_interact()
+	await get_tree().process_frame
+	_check(DialogueManager.is_open(), "Talking to the keeper should open dialogue.")
+	_check(DialogueManager.cursor_released(), "Dialogue should free the mouse.")
+	_check(DialogueManager.speaker() == "Serla Vetch", "The keeper should speak as Serla Vetch.")
+	_check(DialogueManager.choice_count() == 3, "The trusted-guild reply should stay hidden at neutral standing.")
+	var offered := ""
+	for index in DialogueManager.choice_count():
+		offered += DialogueManager.choice_text(index)
+	_check(not offered.contains("counts me"), "A standing-gated choice should not be listed yet.")
+	for _i in 24:
+		await get_tree().physics_frame
+	var facing := mason.get_node("Visual") as Node3D
+	var want := Facing.yaw_toward(player.global_position - mason.global_position)
+	var turned := absf(wrapf(facing.rotation.y - want, -PI, PI))
+	_check(turned < 0.4, "The keeper should face the player while talking.")
+	_check(absf(wrapf(facing.rotation.y - home_yaw, -PI, PI)) > 0.4, "Facing the player should turn them off their idle yaw.")
+
+	await _until_ready(melee, player.get_node("SpellCaster") as SpellCaster)
+	var held := player.global_position
+	Input.action_press("move_forward")
+	for _i in 20:
+		await get_tree().physics_frame
+	Input.action_release("move_forward")
+	_check(player.global_position.distance_to(held) < 0.2, "Movement should pause while dialogue is open.")
+	await _press_action(&"attack")
+	await get_tree().physics_frame
+	_check(not melee.is_attacking(), "Combat input should pause while dialogue is open.")
+
+	await _tap_key(KEY_1)
+	_check(QuestManager.state_name(&"cracked_conduit") == "active", "Accepting the gig should start it.")
+	_check(DialogueManager.line().contains("Decide once"), "The keeper should name the three endings.")
+	var objective := level.get_node("HUD/Objective") as Label
+	_check(objective.visible and objective.text.contains("Decide the cracked conduit"), "The tracker should show the gig objective.")
+	_check(objective.mouse_filter == Control.MOUSE_FILTER_IGNORE, "The objective tracker must ignore the mouse.")
+	await _press_action(&"interact")
+	_check(not DialogueManager.is_open(), "Continue should close the keeper's last line.")
+	_check(not DialogueManager.cursor_released(), "Closing dialogue should capture the mouse again.")
+
+	await _stand_at(player, veil)
+	_check(interactor.get_target() == veil, "Standing at the informant should offer that conversation.")
+	interactor.try_interact()
+	await get_tree().process_frame
+	for _i in 3:
+		await get_tree().process_frame
+	_check(DialogueManager.is_open() and DialogueManager.line().contains("Siphon"), "An active gig should open the Veil's pitch.")
+	_check(DialogueManager.choice_count() == 2, "The informant should offer a siphon or a delay.")
+	var clicked := await _click_choice(dialogue, 1)
+	_check(clicked, "A dialogue choice should have a clickable rect.")
+	_check(not DialogueManager.is_open(), "Clicking a reply should dismiss the informant.")
+	_check(QuestManager.state_name(&"cracked_conduit") == "active", "Leaving the decision for the stone should keep the gig active.")
+
+	await _stand_at(player, mason)
+	interactor.try_interact()
+	await get_tree().process_frame
+	_check(DialogueManager.line().contains("Brace it"), "The keeper should still be waiting on the brace.")
+	await _tap_key(KEY_1)
+	_check(DialogueManager.line().contains("Warm gold"), "Bracing from the conversation should describe the gold.")
+	await _press_action(&"interact")
+	_check(not DialogueManager.is_open(), "The brace line should close.")
+	_check(QuestManager.state_name(&"cracked_conduit") == "completed", "Bracing should complete the gig.")
+	_check(QuestManager.outcome_id(&"cracked_conduit") == "stabilized", "The outcome should be recorded as stabilized.")
+	_check(QuestManager.get_flag(&"conduit_outcome") == "stabilized", "The world flag should record the brace.")
+	_check(is_equal_approx(FactionManager.get_reputation(&"masons"), 16.0), "Bracing should raise the Masons.")
+	_check(is_equal_approx(FactionManager.get_reputation(&"city_watch"), 6.0), "Bracing should nudge the Watch.")
+	_check(is_equal_approx(FactionManager.get_reputation(&"veil_guild"), -6.0), "Bracing should cost Veil standing.")
+	_check(conduit.outcome() == "stabilized", "The conduit should wear the stabilized state.")
+	_check(not conduit.is_flickering() and not conduit.cracks_visible(), "A brace should steady the light and close the cracks.")
+	_check(conduit.get_node("Inlay").visible and not conduit.get_node("Cap").visible, "The brace should show the gold inlay, not the Watch cap.")
+	var gold := (conduit.get_node("Light") as OmniLight3D).light_color
+	_check(gold.r > 0.9 and gold.g > 0.6 and gold.b < 0.5, "Stabilized light should be warm gold.")
+
+	await _stand_at(player, mason)
+	interactor.try_interact()
+	await get_tree().process_frame
+	_check(DialogueManager.line().contains("Warm gold") and DialogueManager.line().contains("standing"), "The keeper should react to the brace and the new standing.")
+	await _press_action(&"interact")
+
+	await _press_action(&"toggle_journal")
+	var journal := level.get_node("HUD/Standings")
+	var journal_text := (journal.get_node("Readout") as Label).text
+	_check(journal.visible, "J should open the journal.")
+	_check(DialogueManager.cursor_released(), "The journal should free the mouse.")
+	_check(journal_text.contains("The Cracked Conduit") and journal_text.contains("Braced for the Masons"), "The journal should record the gig and its outcome.")
+	_check(journal_text.contains("Masons' Guild") and journal_text.contains("+16"), "The journal should list standings.")
+	await _press_action(&"toggle_journal")
+	_check(not journal.visible, "J should close the journal.")
+	await _press_action(&"toggle_standings")
+	_check(journal.visible, "F1 should open the same journal.")
+	await _press_action(&"toggle_standings")
+	_check(not journal.visible and not DialogueManager.cursor_released(), "Closing the journal should capture the mouse.")
+	for _i in 2:
+		await get_tree().process_frame
+	_check_ignores_mouse(level.get_node("HUD"))
+
+	await _until_ready(melee, player.get_node("SpellCaster") as SpellCaster)
+	enemy_stats.heal(1000.0)
+	player.velocity = Vector3.ZERO
+	player.global_position = Vector3(0.0, 0.4, 6.0)
+	var rig := player.get_node("CameraRig") as Node3D
+	var forward := -rig.global_transform.basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	player.get_node("Visual").rotation.y = Facing.yaw_toward(forward)
+	enemy.global_position = player.global_position + forward * 1.15
+	enemy.velocity = Vector3.ZERO
+	for _i in 4:
+		await get_tree().physics_frame
+	var before_click := enemy_stats.current_health
+	await _click_attack()
+	for _i in 22:
+		await get_tree().physics_frame
+	_check(before_click - enemy_stats.current_health > 2.0, "Left click should still attack after dialogue closes.")
+
+	FactionManager.reset_reputation()
+	QuestManager.reset()
+	for _i in 3:
+		await get_tree().process_frame
+	_check(QuestManager.get_flag(&"conduit_outcome") == "", "Reset should clear the conduit flag.")
+	_check(conduit.outcome() == "" and conduit.is_flickering() and conduit.cracks_visible(), "Reset should return the conduit to the cracked flicker.")
+
+	await _stand_at(player, mason)
+	interactor.try_interact()
+	await get_tree().process_frame
+	await _tap_key(KEY_1)
+	await _press_action(&"interact")
+	_check(QuestManager.state_name(&"cracked_conduit") == "active", "The gig should be offerable again after a reset.")
+
+	await _stand_at(player, conduit)
+	_check(interactor.get_target() == conduit, "Standing at the conduit should offer the working.")
+	interactor.try_interact()
+	await get_tree().process_frame
+	_check(DialogueManager.choice_count() == 3, "The conduit should offer three workings.")
+	_check(DialogueManager.choice_text(1).contains("Siphon"), "The second working should be the Veil's siphon.")
+	await _tap_joy(JOY_BUTTON_DPAD_DOWN)
+	await _tap_joy(JOY_BUTTON_A)
+	_check(DialogueManager.line().contains("Violet"), "Gamepad confirm should siphon the conduit.")
+	await _press_action(&"interact")
+	_check(not DialogueManager.is_open(), "The siphon line should close.")
+	_check(QuestManager.get_flag(&"conduit_outcome") == "siphoned", "The world flag should record the siphon.")
+	_check(QuestManager.outcome_id(&"cracked_conduit") == "siphoned", "The journal outcome should be the siphon.")
+	_check(is_equal_approx(FactionManager.get_reputation(&"veil_guild"), 16.0), "Siphoning should raise the Veil.")
+	_check(is_equal_approx(FactionManager.get_reputation(&"city_watch"), -12.0), "Siphoning should anger the Watch.")
+	_check(is_equal_approx(FactionManager.get_reputation(&"masons"), -8.0), "Siphoning should cost the Masons.")
+	_check(conduit.is_flickering() and conduit.cracks_visible(), "A siphon should leave the crack flickering.")
+	var violet := (conduit.get_node("Light") as OmniLight3D).light_color
+	_check(violet.b > violet.r and violet.b > 0.7, "Siphoned light should be violet.")
+
+	await _talk_and_expect(player, interactor, veil, "workshops")
+	await _talk_and_expect(player, interactor, mason, "still cracked")
+	await _talk_and_expect(player, interactor, watch, "unlicensed")
+
+	FactionManager.reset_reputation()
+	QuestManager.reset()
+	for _i in 2:
+		await get_tree().process_frame
+	_check(is_equal_approx(FactionManager.get_reputation(&"masons"), 0.0), "Standings should be clear again before the defeat check.")
+	_check(is_equal_approx(FactionManager.get_reputation(&"city_watch"), 0.0), "The Watch should be neutral again before the defeat check.")
+	_check(is_equal_approx(FactionManager.get_reputation(&"veil_guild"), 0.0), "The Veil should be neutral again before the defeat check.")
+
+
+func _talk_and_expect(player: CharacterBody3D, interactor: Interactor, npc: Node3D, fragment: String) -> void:
+	await _stand_at(player, npc)
+	interactor.try_interact()
+	await get_tree().process_frame
+	_check(DialogueManager.is_open() and DialogueManager.line().to_lower().contains(fragment.to_lower()), "%s should react with '%s'." % [npc.name, fragment])
+	await _press_action(&"interact")
+	_check(not DialogueManager.is_open(), "%s's reaction should close." % npc.name)
+
+
+func _stand_at(player: CharacterBody3D, target: Node3D) -> void:
+	player.velocity = Vector3.ZERO
+	player.global_position = target.global_position + Vector3(0.0, 0.35, 1.7)
+	player.get_node("Visual").rotation.y = Facing.yaw_toward(Vector3(0, 0, -1))
+	for _i in 8:
+		await get_tree().physics_frame
+
+
+func _tap_key(code: Key) -> void:
+	var ev := InputEventKey.new()
+	ev.pressed = true
+	ev.keycode = code
+	ev.physical_keycode = code
+	Input.parse_input_event(ev)
+	await get_tree().process_frame
+	var up := InputEventKey.new()
+	up.pressed = false
+	up.keycode = code
+	up.physical_keycode = code
+	Input.parse_input_event(up)
+	await get_tree().process_frame
+
+
+func _tap_joy(button: JoyButton) -> void:
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = button
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await get_tree().process_frame
+	var up := InputEventJoypadButton.new()
+	up.button_index = button
+	up.pressed = false
+	Input.parse_input_event(up)
+	await get_tree().process_frame
+
+
+func _click_choice(dialogue: Node, index: int) -> bool:
+	if not dialogue.has_method("choice_rect"):
+		return false
+	var rect: Rect2 = dialogue.call("choice_rect", index)
+	if rect.size.x < 8.0 or rect.size.y < 8.0:
+		return false
+	var center := rect.position + rect.size * 0.5
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.button_mask = MOUSE_BUTTON_MASK_LEFT
+	ev.position = center
+	ev.global_position = center
+	get_viewport().push_input(ev)
+	await get_tree().process_frame
+	return true
+
+
+func _click_attack() -> void:
+	var center := get_viewport().get_visible_rect().size * 0.5
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.button_mask = MOUSE_BUTTON_MASK_LEFT
+	ev.position = center
+	ev.global_position = center
+	get_viewport().push_input(ev)
+	await get_tree().process_frame
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = center
+	up.global_position = center
+	get_viewport().push_input(up)
+	await get_tree().process_frame
 
 
 func _check_air_strafe(player: CharacterBody3D) -> void:

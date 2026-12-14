@@ -1,0 +1,112 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/conduit.gd" id="1_conduit"]
+[ext_resource type="Resource" path="res://assets/data/dialogue/conduit.tres" id="2_dlg"]
+[ext_resource type="PackedScene" path="res://assets/models/kenney/fantasy-town/pillar-stone.glb" id="3_pillar"]
+[ext_resource type="Material" path="res://assets/materials/stone_dark.tres" id="4_dark"]
+[ext_resource type="Material" path="res://assets/materials/stone.tres" id="5_stone"]
+
+[sub_resource type="SphereShape3D" id="SphereShape_use"]
+radius = 1.8
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_body"]
+radius = 0.72
+height = 1.15
+
+[sub_resource type="BoxMesh" id="BoxMesh_crystal"]
+size = Vector3(0.42, 0.9, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crack"]
+size = Vector3(1.5, 0.04, 0.08)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pad"]
+top_radius = 1.45
+bottom_radius = 1.45
+height = 0.06
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cap"]
+top_radius = 0.48
+bottom_radius = 0.58
+height = 0.42
+
+[node name="Conduit" type="Area3D" groups=["interactable"] node_paths=PackedStringArray("crystal", "shard", "cracks", "cap", "inlay", "pad", "light", "wash")]
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+monitorable = true
+script = ExtResource("1_conduit")
+dialogue = ExtResource("2_dlg")
+crystal = NodePath("Crystal")
+shard = NodePath("Shard")
+cracks = NodePath("Cracks")
+cap = NodePath("Cap")
+inlay = NodePath("Inlay")
+pad = NodePath("Pad")
+light = NodePath("Light")
+wash = NodePath("Wash")
+
+[node name="UseShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("SphereShape_use")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
+shape = SubResource("CylinderShape_body")
+
+[node name="Plinth" parent="." instance=ExtResource("3_pillar")]
+transform = Transform3D(1.7, 0, 0, 0, 0.48, 0, 0, 0, 1.7, 0, 0, 0)
+
+[node name="Pad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("CylinderMesh_pad")
+
+[node name="Cracks" type="Node3D" parent="."]
+
+[node name="CrackA" type="MeshInstance3D" parent="Cracks"]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 0.15, 0.08, 0.1)
+mesh = SubResource("BoxMesh_crack")
+material_override = ExtResource("4_dark")
+
+[node name="CrackB" type="MeshInstance3D" parent="Cracks"]
+transform = Transform3D(0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, 0.5, -0.2, 0.08, -0.15)
+mesh = SubResource("BoxMesh_crack")
+material_override = ExtResource("4_dark")
+
+[node name="Inlay" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(0.62, 0, 0, 0, 0.45, 0, 0, 0, 0.62, 0, 0.1, 0)
+mesh = SubResource("CylinderMesh_pad")
+
+[node name="Crystal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("BoxMesh_crystal")
+cast_shadow = 0
+
+[node name="Shard" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7, 0, 0.25, 0.15, 0.55, -0.2, -0.2, 0.35, 0.7, 0.38, 0.85, 0.22)
+mesh = SubResource("BoxMesh_crystal")
+cast_shadow = 0
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+mesh = SubResource("CylinderMesh_cap")
+material_override = ExtResource("5_stone")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+light_color = Color(1, 0.32, 0.08, 1)
+light_energy = 2.8
+omni_range = 7.5
+shadow_enabled = false
+
+[node name="Wash" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+light_color = Color(1, 0.38, 0.12, 1)
+light_energy = 1.15
+omni_range = 16.0
+shadow_enabled = false
