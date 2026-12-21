@@ -156,6 +156,8 @@ func _physics_process(delta: float) -> void:
 	var wishspeed := sprint_speed if Input.is_action_pressed("sprint") else move_speed
 	if Satchel.buff_left(&"quicksilver") > 0.0:
 		wishspeed *= 1.18 + 0.08 * Satchel.buff_potency(&"quicksilver")
+	if Satchel.has_rune(&"sylvan_stride"):
+		wishspeed *= 1.12
 	if melee.is_attacking():
 		wishspeed *= attack_move_scale
 	if _blocking:
@@ -265,6 +267,8 @@ func _try_dodge() -> void:
 	var speed := dodge_speed
 	if Satchel.has_rune(&"gale_step"):
 		speed *= 1.28
+	if Satchel.has_rune(&"sylvan_stride"):
+		speed *= 1.16
 	if Satchel.buff_left(&"quicksilver") > 0.0:
 		speed *= 1.15
 	velocity.x = direction.x * speed
@@ -288,6 +292,9 @@ func _begin_slide() -> void:
 	if Satchel.has_rune(&"gale_step"):
 		slide *= 1.25
 		duration *= 1.2
+	if Satchel.has_rune(&"sylvan_stride"):
+		slide *= 1.18
+		duration *= 1.28
 	if speed < slide:
 		flat = flat.normalized() * slide
 	velocity.x = flat.x
@@ -389,6 +396,10 @@ func filter_incoming_hit(amount: float, source: Node, at: Vector3) -> float:
 		return 0.0
 	if Satchel.buff_left(&"refractive") > 0.0:
 		amount *= 0.72
+	if Satchel.buff_left(&"barkskin") > 0.0:
+		amount *= 0.78
+	if Satchel.has_rune(&"heartwood_ward"):
+		amount *= 0.85
 	if _imbuements == null:
 		return amount
 	var passed := _imbuements.filter_hit(self, amount, source, at)

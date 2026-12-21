@@ -46,6 +46,7 @@ func _ready() -> void:
 	_build_belt()
 	_build_runes()
 	_build_toast()
+	_build_compass()
 	_attach_panels()
 	_ignore_pointer(self)
 	_bind_player()
@@ -335,6 +336,11 @@ func _build_toast() -> void:
 	label.add_theme_font_size_override("font_size", 18)
 	label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.7))
 	add_child(label)
+
+
+func _build_compass() -> void:
+	var compass := CompassHud.new()
+	add_child(compass)
 
 
 func _attach_panels() -> void:

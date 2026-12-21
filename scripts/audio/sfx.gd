@@ -6,6 +6,10 @@ extends Node
 
 var _players: Array[AudioStreamPlayer] = []
 var _ready_audio := false
+var _breeze: AudioStreamPlayer
+var _brook: AudioStreamPlayer
+var _folk: AudioStreamPlayer
+var _woodland_mix := 0.0
 
 
 func _ready() -> void:
@@ -17,6 +21,24 @@ func _ready() -> void:
 		player.bus = "Master"
 		add_child(player)
 		_players.append(player)
+	_breeze = _loop_player(_noise_loop(2.4, 0.18, 0.22))
+	_brook = _loop_player(_brook_loop())
+	_folk = _loop_player(_folk_loop())
+	_breeze.play()
+	_brook.play()
+	_folk.play()
+
+
+func set_woodland_mix(amount: float) -> void:
+	_woodland_mix = clampf(amount, 0.0, 1.0)
+	if not _ready_audio:
+		return
+	if _breeze != null:
+		_breeze.volume_db = lerpf(-48.0, -18.0, _woodland_mix)
+	if _brook != null:
+		_brook.volume_db = lerpf(-52.0, -16.0, _woodland_mix)
+	if _folk != null:
+		_folk.volume_db = lerpf(-54.0, -22.0, _woodland_mix)
 
 
 func play(kind: StringName) -> void:
@@ -134,6 +156,68 @@ func _chord(duration: float) -> AudioStreamWAV:
 		var sample := int(wave * env * 0.32 * 32767.0)
 		data.encode_s16(i * 2, clampi(sample, -32767, 32767))
 	return _wav(data, rate)
+
+
+func _loop_player(stream: AudioStreamWAV) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.bus = "Master"
+	player.stream = stream
+	player.volume_db = -48.0
+	add_child(player)
+	return player
+
+
+func _noise_loop(duration: float, volume: float, smooth: float) -> AudioStreamWAV:
+	var rate := 22050
+	var count := maxi(int(rate * duration), 8)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var prev := 0.0
+	for i in count:
+		prev = lerpf(prev, randf() * 2.0 - 1.0, smooth)
+		var sample := int(prev * volume * 32767.0)
+		data.encode_s16(i * 2, clampi(sample, -32767, 32767))
+	var stream := _wav(data, rate)
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = count
+	return stream
+
+
+func _brook_loop() -> AudioStreamWAV:
+	var rate := 22050
+	var duration := 2.8
+	var count := int(rate * duration)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var prev := 0.0
+	for i in count:
+		var t := float(i) / float(rate)
+		prev = lerpf(prev, randf() * 2.0 - 1.0, 0.18)
+		var bubble := sin(t * 420.0 * TAU) * 0.08 * (0.5 + 0.5 * sin(t * 3.1 * TAU))
+		var sample := int((prev * 0.22 + bubble) * 32767.0)
+		data.encode_s16(i * 2, clampi(sample, -32767, 32767))
+	var stream := _wav(data, rate)
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = count
+	return stream
+
+
+func _folk_loop() -> AudioStreamWAV:
+	var rate := 22050
+	var duration := 4.0
+	var count := int(rate * duration)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	for i in count:
+		var t := float(i) / float(rate)
+		var wave := sin(t * 196.0 * TAU) * 0.12 + sin(t * 246.94 * TAU) * 0.08 + sin(t * 293.66 * TAU) * 0.06
+		wave *= 0.55 + 0.45 * sin(t * 0.5 * TAU)
+		var sample := int(wave * 32767.0)
+		data.encode_s16(i * 2, clampi(sample, -32767, 32767))
+	var stream := _wav(data, rate)
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = count
+	return stream
 
 
 func _wav(data: PackedByteArray, rate: int) -> AudioStreamWAV:

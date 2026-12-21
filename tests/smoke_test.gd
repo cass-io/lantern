@@ -122,6 +122,7 @@ func _run() -> void:
 	await _check_gig(level, player, enemy, enemy_stats, melee)
 	await _check_district_and_archetypes(level, player)
 	await _check_alchemy_enchant_and_gig(level, player)
+	await _check_woodland(level, player)
 
 	var loss: float = enemy.standing_loss_on_defeat
 	var gain: float = enemy.rival_gain_on_defeat
@@ -301,7 +302,7 @@ func _check_gig(level: Node, player: CharacterBody3D, enemy: CharacterBody3D, en
 	for _i in 5:
 		await get_tree().physics_frame
 
-	_check(get_tree().get_nodes_in_group("npc").size() == 3, "The piazza should have three talkable contacts.")
+	_check(get_tree().get_nodes_in_group("npc").size() >= 3, "The piazza should have three talkable contacts.")
 	for npc in [mason, veil, watch]:
 		var anim := npc.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		_check(anim != null and anim.is_playing() and str(anim.current_animation).contains("Idle"), "%s should be playing an idle clip." % npc.name)
@@ -480,7 +481,7 @@ func _check_district_and_archetypes(level: Node, player: CharacterBody3D) -> voi
 	_check(level.get_node_or_null("District/WestStreet") != null, "A west street should join the piazza to the yard.")
 	_check(level.get_node_or_null("District/EastStreet") != null, "An east street should join the piazza to the canal.")
 	_check(level.get_node_or_null("District/SouthStreet") != null, "A south street should join the piazza to the underpass.")
-	_check(get_tree().get_nodes_in_group("npc").size() == 3, "District expansion should leave the three piazza contacts in place.")
+	_check(level.get_node_or_null("NPCs/MasonKeeper") != null and level.get_node_or_null("NPCs/VeilInformant") != null and level.get_node_or_null("NPCs/WatchOfficer") != null, "District expansion should leave the three piazza contacts in place.")
 	_check(get_tree().get_nodes_in_group("enemy_alchemist").size() >= 1, "An alchemist caster should be in the district.")
 	_check(get_tree().get_nodes_in_group("enemy_enforcer").size() >= 1, "A kiln warden enforcer should be in the district.")
 	_check(get_tree().get_nodes_in_group("enemy_skirmisher").size() >= 2, "A skirmisher pair should hold the back square.")
@@ -959,6 +960,129 @@ func _check_alchemy_enchant_and_gig(level: Node, player: CharacterBody3D) -> voi
 		_check(before - enemy_stats.current_health > 2.0, "Left click should still attack after alchemy and enchanting panels close.")
 		Input.action_release("attack")
 		await _until_ready(melee, player.get_node("SpellCaster") as SpellCaster)
+	FactionManager.reset_reputation()
+	QuestManager.reset()
+	Satchel.reset()
+
+
+func _check_woodland(level: Node, player: CharacterBody3D) -> void:
+	_check(level.get_node_or_null("OpenWorld") != null, "The open world should sit beyond the city walls.")
+	_check(level.get_node_or_null("OpenWorld/Landmarks/AmberpineLodge") != null, "Amberpine Lodge should stand in the redwoods.")
+	_check(level.get_node_or_null("OpenWorld/Landmarks/OldSawmill") != null, "The old sawmill should stand by the river.")
+	_check(level.get_node_or_null("OpenWorld/Landmarks/HeartwoodShrine") != null, "The Heartwood Shrine should stand deeper in the forest.")
+	_check(level.get_node_or_null("OpenWorld/Landmarks/HighRidge") != null, "The high ridge overlook should be reachable.")
+	_check(level.get_node_or_null("District/RoadNorthEast") != null, "A north-east road should leave the city gate.")
+	_check(level.get_node_or_null("HUD/Compass") != null, "The compass wayfinder should be on the HUD.")
+	_check((level.get_node("HUD/Compass") as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "The compass must ignore the mouse.")
+	_check(level.get_node_or_null("NPCs/Forester") != null, "Lira Thorn should keep Amberpine Lodge.")
+	_check(level.get_node_or_null("NPCs/TimberFactor") != null, "Bram Oakcut should stand at the lodge.")
+	_check(level.get_node_or_null("NPCs/VeilScout") != null, "Nessa Reed should watch the sawmill.")
+	_check(get_tree().get_nodes_in_group("enemy_golem").size() >= 1, "A mossbark golem should guard the shrine.")
+	_check(get_tree().get_nodes_in_group("enemy_stalker").size() >= 2, "Timber stalkers should hold the mill and creek.")
+	_check(get_tree().get_nodes_in_group("enemy_druid").size() >= 1, "A bramble caster should hold the deep woods.")
+
+	var world := level.get_node("OpenWorld") as OpenWorld
+	player.global_position = Vector3(38.0, 0.45, -24.0)
+	player.velocity = Vector3.ZERO
+	for _i in 10:
+		await get_tree().physics_frame
+	_check(player.global_position.y > -0.4, "The north-east gate road should stay walkable.")
+	player.global_position = world.stand_at(38.0, -32.0, 0.45)
+	for _i in 10:
+		await get_tree().physics_frame
+	_check(player.global_position.y > -0.6, "The woodland trail beyond the gate should stay walkable.")
+	player.global_position = world.stand_at(8.0, -78.0, 0.5)
+	for _i in 10:
+		await get_tree().physics_frame
+	_check(player.global_position.distance_to(world.stand_at(8.0, -78.0, 0.5)) < 3.0, "The player should be able to stand at Amberpine Lodge.")
+
+	var golem := level.get_node("Encounters/MossbarkGolem") as CharacterBody3D
+	var stalker := level.get_node("Encounters/TimberStalkerA") as CharacterBody3D
+	var druid := level.get_node("Encounters/BrambleCaster") as CharacterBody3D
+
+	var home: Vector3 = stalker.home_position()
+	stalker.global_position = world.stand_at(20.0, -50.0, 0.4)
+	stalker.set_physics_process(true)
+	player.global_position = world.stand_at(8.0, -78.0, 0.45)
+	player.velocity = Vector3.ZERO
+	var start_home := Vector3(stalker.global_position.x - home.x, 0.0, stalker.global_position.z - home.z).length()
+	for _i in 180:
+		await get_tree().physics_frame
+	_check(is_instance_valid(stalker), "The timber stalker should still exist during the leash check.")
+	if is_instance_valid(stalker):
+		var home_flat := Vector3(stalker.global_position.x - home.x, 0.0, stalker.global_position.z - home.z)
+		_check(stalker.is_leashing() or home_flat.length() < start_home - 1.0, "A leashed stalker should return toward the mill, not the lodge.")
+		stalker.global_position = home
+		stalker.velocity = Vector3.ZERO
+
+	await _check_archetype_fight(level, player, golem, false)
+	await _check_archetype_fight(level, player, stalker, false)
+	await _check_archetype_fight(level, player, druid, true)
+
+	_check(level.get_node_or_null("ResinShrine") != null, "Heartwood resin should grow near the shrine.")
+	_check(level.get_node_or_null("PineMill") != null, "Amber pine should grow near the sawmill.")
+	Satchel.reset()
+	Satchel.add_reagent(&"heartwood_resin", 2)
+	Satchel.add_reagent(&"amber_pine", 2)
+	var preview := Satchel.preview(&"heartwood_resin", &"amber_pine")
+	_check(str(preview.get("name", "")) == "Heartwood Draught", "Resin and pine should preview Heartwood Draught.")
+	var flask := Satchel.brew(&"heartwood_resin", &"amber_pine")
+	_check(not flask.is_empty(), "Woodland reagents should brew a flask.")
+	_check(Satchel.craft_rune(&"sylvan_stride") or Satchel.can_craft_rune(&"heartwood_ward"), "Woodland runes should be bindable from forest reagents.")
+	Satchel.add_reagent(&"amber_pine", 2)
+	Satchel.add_reagent(&"heartwood_resin", 1)
+	_check(Satchel.craft_rune(&"heartwood_ward"), "Heartwood Ward should bind.")
+	_check(Satchel.has_rune(&"heartwood_ward"), "The heartwood sword rune should stay equipped.")
+
+	QuestManager.reset()
+	var lodge := level.get_node("LodgeBoard") as HeartwoodClaim
+	await _stand_at(player, lodge)
+	var interactor := player.get_node("Visual/Interactor") as Interactor
+	_check(interactor.get_target() == lodge, "Standing at the lodge board should offer the claim.")
+	interactor.try_interact()
+	await get_tree().process_frame
+	_check(DialogueManager.is_open(), "The lodge board should open.")
+	await _tap_key(KEY_1)
+	_check(QuestManager.state_name(&"heartwood_claim") == "active", "Taking the claim should start The Heartwood Claim.")
+	await _press_action(&"interact")
+
+	var mill := level.get_node("SawmillMark") as HeartwoodClaim
+	await _stand_at(player, mill)
+	interactor.try_interact()
+	await get_tree().process_frame
+	_check(QuestManager.get_flag(&"heartwood_mill") == "found", "The sawmill should count as marked.")
+	await _press_action(&"interact")
+
+	var river := level.get_node("RiverMark") as HeartwoodClaim
+	await _stand_at(player, river)
+	interactor.try_interact()
+	await get_tree().process_frame
+	_check(QuestManager.get_flag(&"heartwood_river") == "found", "The river crossing should count as marked.")
+	await _press_action(&"interact")
+
+	var shrine := level.get_node("ShrineMark") as HeartwoodClaim
+	await _stand_at(player, shrine)
+	interactor.try_interact()
+	await get_tree().process_frame
+	_check(QuestManager.get_flag(&"heartwood_shrine") == "found", "The shrine should count as marked.")
+	await _press_action(&"interact")
+
+	await _stand_at(player, lodge)
+	interactor.try_interact()
+	await get_tree().process_frame
+	_check(DialogueManager.choice_count() == 3, "The lodge should offer three Heartwood endings.")
+	await _tap_key(KEY_1)
+	_check(QuestManager.state_name(&"heartwood_claim") == "completed", "Harvesting the claim should complete the gig.")
+	_check(QuestManager.get_flag(&"heartwood_outcome") == "harvested", "The mason ending should write the harvested flag.")
+	if DialogueManager.is_open():
+		DialogueManager.dismiss()
+	await get_tree().process_frame
+
+	await _press_action(&"toggle_journal")
+	var journal_text := (level.get_node("HUD/Standings/Readout") as Label).text
+	_check(journal_text.contains("The Heartwood Claim"), "The journal should record the woodland gig.")
+	await _press_action(&"toggle_journal")
+	_check_ignores_mouse(level.get_node("HUD"))
 	FactionManager.reset_reputation()
 	QuestManager.reset()
 	Satchel.reset()

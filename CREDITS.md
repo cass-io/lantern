@@ -36,6 +36,8 @@ Textures are under `assets/textures/ambientcg/`. The sky is `assets/textures/pol
 
 The mana bolt, the HUD, the collision shapes, and the glowing crystals (street lamps and the homunculus core) are still made in Godot. Gameplay does not read the meshes. Capsules and the door's moving body are what the physics server uses.
 
+The open-world terrain, redwood trunks and layered canopies, Amberpine Lodge, the sawmill yard, the Heartwood Shrine, the ridge deck, woodland particles, and the procedural breeze, brook, and folk tones are also built in Godot. Kenney rocks, the watermill, banners, carts, and planks already credited above dress the mill and the lodge. No new third-party files were added for the woodland.
+
 ## Not found under a clear license
 
 A rigged elf with pointed ears and a full set of idle, walk, run, jump, and attack clips was not in the CC0 packs checked (KayKit, Kenney, Quaternius's public pages). The KayKit ranger is the adventurer in that role. A purpose-built animated clay homunculus was not in those packs either; the rogue is recolored and given a crystal core instead.
