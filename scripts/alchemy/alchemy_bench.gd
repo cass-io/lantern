@@ -25,42 +25,36 @@ func _build_prop() -> void:
 	shape.position = Vector3(0.0, 0.9, 0.0)
 	add_child(shape)
 
-	var table := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(1.6, 0.12, 0.8)
-	table.mesh = box
-	table.position = Vector3(0.0, 0.82, 0.0)
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.42, 0.28, 0.16)
-	wood.roughness = 0.78
-	table.material_override = wood
-	add_child(table)
+	var wood := load("res://assets/materials/wood_pbr.tres") as Material
+	var bench := (load("res://assets/models/kenney/survival/workbench.glb") as PackedScene).instantiate() as Node3D
+	bench.position = Vector3(0.0, 0.0, 0.0)
+	bench.scale = Vector3(5.6, 5.4, 5.6)
+	add_child(bench)
+	_paint(bench, wood)
 
-	for x in [-0.65, 0.65]:
-		var leg := MeshInstance3D.new()
-		var post := BoxMesh.new()
-		post.size = Vector3(0.1, 0.82, 0.1)
-		leg.mesh = post
-		leg.position = Vector3(x, 0.41, 0.28)
-		leg.material_override = wood
-		add_child(leg)
-		var leg2 := leg.duplicate() as MeshInstance3D
-		leg2.position.z = -0.28
-		add_child(leg2)
-
-	var flask := MeshInstance3D.new()
+	_flask(Vector3(-0.35, 1.38, 0.08), Color(0.35, 0.85, 0.62))
+	_flask(Vector3(0.05, 1.42, -0.1), Color(0.85, 0.45, 0.28))
+	_flask(Vector3(0.38, 1.36, 0.12), Color(0.45, 0.55, 0.95))
+	var alembic := MeshInstance3D.new()
 	var bulb := SphereMesh.new()
-	bulb.radius = 0.1
-	bulb.height = 0.22
-	flask.mesh = bulb
-	flask.position = Vector3(0.2, 1.0, 0.0)
+	bulb.radius = 0.16
+	bulb.height = 0.3
+	alembic.mesh = bulb
+	alembic.position = Vector3(-0.05, 1.52, 0.18)
 	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.45, 0.85, 0.7, 0.85)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.albedo_color = Color(0.55, 0.85, 0.9, 0.55)
 	glass.emission_enabled = true
-	glass.emission = Color(0.3, 0.8, 0.55)
-	glass.emission_energy_multiplier = 1.6
-	flask.material_override = glass
-	add_child(flask)
+	glass.emission = Color(0.35, 0.75, 0.85)
+	glass.emission_energy_multiplier = 1.4
+	alembic.material_override = glass
+	add_child(alembic)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.45, 0.85, 0.7)
+	glow.light_energy = 1.1
+	glow.omni_range = 3.2
+	glow.position = Vector3(0.0, 1.15, 0.0)
+	add_child(glow)
 
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
@@ -72,3 +66,26 @@ func _build_prop() -> void:
 	col.position = Vector3(0.0, 0.45, 0.0)
 	body.add_child(col)
 	add_child(body)
+
+
+func _paint(node: Node, material: Material) -> void:
+	if node is MeshInstance3D:
+		(node as MeshInstance3D).material_override = material
+	for child in node.get_children():
+		_paint(child, material)
+
+
+func _flask(at: Vector3, tint: Color) -> void:
+	var flask := MeshInstance3D.new()
+	var bulb := SphereMesh.new()
+	bulb.radius = 0.08
+	bulb.height = 0.18
+	flask.mesh = bulb
+	flask.position = at
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(tint.r, tint.g, tint.b, 0.88)
+	glass.emission_enabled = true
+	glass.emission = tint
+	glass.emission_energy_multiplier = 1.8
+	flask.material_override = glass
+	add_child(flask)

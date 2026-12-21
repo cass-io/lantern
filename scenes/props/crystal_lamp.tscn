@@ -1,6 +1,7 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/interaction/crystal_lamp.gd" id="1_lamp"]
+[ext_resource type="Script" path="res://scripts/visual/kit_tint.gd" id="2_tint"]
 [ext_resource type="Material" path="res://assets/materials/crystal.tres" id="3_lit"]
 [ext_resource type="Material" path="res://assets/materials/crystal_spent.tres" id="4_spent"]
 [ext_resource type="PackedScene" path="res://assets/models/kenney/fantasy-town/lantern.glb" id="5_post"]
@@ -34,6 +35,8 @@ shape = SubResource("SphereShape_use")
 
 [node name="Post" parent="." instance=ExtResource("5_post")]
 transform = Transform3D(1.7, 0, 0, 0, 1.55, 0, 0, 0, 1.7, 0, 0, 0)
+script = ExtResource("2_tint")
+tint = Color(0.55, 0.48, 0.38, 1)
 
 [node name="PoleBody" type="StaticBody3D" parent="."]
 collision_layer = 1

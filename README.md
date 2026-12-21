@@ -24,7 +24,7 @@ It is a foundation, not a finished game. The longer vision — guilds, jobs, enc
 
 ![High Ridge overlook across the canopy toward Lantern](docs/high_ridge.png)
 
-The figures, buildings, and ground are freely licensed models and textures. Names, authors, source pages, and licenses are in [CREDITS.md](CREDITS.md). The look is stylized and low-poly: KayKit characters, Kenney's fantasy town kit, ambientCG surfaces where a kit has no texture of its own, and a Poly Haven sky.
+The figures, buildings, and ground are freely licensed models and textures. Names, authors, source pages, and licenses are in [CREDITS.md](CREDITS.md). The look is a stylized handcrafted RPG: KayKit characters, Kenney town, nature, castle, and survival kits, Quaternius village and understory props, ambientCG PBR surfaces, sculpted redwoods, and a Poly Haven sky.
 
 ## Open and run
 

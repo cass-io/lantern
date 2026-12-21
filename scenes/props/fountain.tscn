@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/kenney/fantasy-town/fountain-round-detail.glb" id="1_fountain"]
-[ext_resource type="Material" path="res://assets/materials/water.tres" id="2_water"]
+[ext_resource type="Material" path="res://assets/materials/canal_water.tres" id="2_water"]
+[ext_resource type="Script" path="res://scripts/visual/kit_tint.gd" id="3_tint"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_water"]
 top_radius = 1.15
@@ -15,6 +16,8 @@ height = 0.7
 [node name="Fountain" type="StaticBody3D"]
 collision_layer = 1
 collision_mask = 1
+script = ExtResource("3_tint")
+tint = Color(0.84, 0.76, 0.62, 1)
 
 [node name="Basin" parent="." instance=ExtResource("1_fountain")]
 transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 0, 0, 0)

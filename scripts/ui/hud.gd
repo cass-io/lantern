@@ -48,6 +48,7 @@ func _ready() -> void:
 	_build_toast()
 	_build_compass()
 	_attach_panels()
+	_dress_hud()
 	_ignore_pointer(self)
 	_bind_player()
 	if not QuestManager.quest_changed.is_connected(_on_quest_changed):
@@ -60,6 +61,65 @@ func _ready() -> void:
 		FactionManager.reputation_changed.connect(_on_rep)
 	_on_quest_changed(&"")
 	_refresh_progress()
+
+
+func _dress_hud() -> void:
+	_backing_behind($Margin/Rows/HealthBlock, Vector2(-10, -8), Vector2(18, 14))
+	_backing_behind($Margin/Rows/Hints, Vector2(-10, -6), Vector2(16, 10))
+	_backing_behind(get_node_or_null("FlaskBelt") as Control, Vector2(-10, -6), Vector2(16, 10))
+	_backing_behind(get_node_or_null("RuneReadout") as Control, Vector2(-10, -6), Vector2(16, 10))
+	_backing_behind(_objective_label, Vector2(-12, -6), Vector2(24, 12))
+	var hints := get_node_or_null("Margin/Rows/Hints") as Label
+	if hints != null:
+		hints.add_theme_color_override("font_color", Color(0.96, 0.93, 0.84, 1.0))
+	if _imbuement_label != null:
+		_imbuement_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+		_imbuement_label.add_theme_constant_override("shadow_offset_x", 1)
+		_imbuement_label.add_theme_constant_override("shadow_offset_y", 1)
+
+
+func _backing_behind(target: Control, pad_pos: Vector2, pad_size: Vector2) -> void:
+	if target == null:
+		return
+	if target is Label:
+		(target as Label).add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+		(target as Label).add_theme_constant_override("shadow_offset_x", 1)
+		(target as Label).add_theme_constant_override("shadow_offset_y", 1)
+	var panel := Panel.new()
+	panel.name = "%sBacking" % target.name
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.05, 0.04, 0.74)
+	style.border_width_left = 1
+	style.border_width_top = 1
+	style.border_width_right = 1
+	style.border_width_bottom = 1
+	style.border_color = Color(0.82, 0.72, 0.5, 0.28)
+	style.corner_radius_top_left = 8
+	style.corner_radius_top_right = 8
+	style.corner_radius_bottom_right = 8
+	style.corner_radius_bottom_left = 8
+	panel.add_theme_stylebox_override("panel", style)
+	if target.get_parent() == self:
+		panel.anchor_left = target.anchor_left
+		panel.anchor_top = target.anchor_top
+		panel.anchor_right = target.anchor_right
+		panel.anchor_bottom = target.anchor_bottom
+		panel.offset_left = target.offset_left + pad_pos.x
+		panel.offset_top = target.offset_top + pad_pos.y
+		panel.offset_right = target.offset_right + pad_pos.x + pad_size.x
+		panel.offset_bottom = target.offset_bottom + pad_pos.y + pad_size.y
+		add_child(panel)
+		move_child(panel, target.get_index())
+	else:
+		panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+		panel.offset_left = pad_pos.x
+		panel.offset_top = pad_pos.y
+		panel.offset_right = pad_size.x
+		panel.offset_bottom = pad_size.y
+		target.add_child(panel)
+		target.move_child(panel, 0)
+		panel.show_behind_parent = true
 
 
 func _ignore_pointer(node: Node) -> void:
