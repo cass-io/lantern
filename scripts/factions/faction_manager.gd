@@ -5,16 +5,18 @@ extends Node
 ##
 ## Reputation is a single number per faction:
 ##   at or below [constant HOSTILE_BELOW]  -> hostile
-##   at or above [constant FRIENDLY_AT]    -> friendly
+##   at or above [constant ALLIED_AT]      -> allied
+##   at or above [constant TRUSTED_AT]     -> trusted
 ##   otherwise                              -> neutral
-## Joining a faction later can mean "this number crossed friendly, and a
-## quest flag was set." This script only stores the number and the relationships.
+## Trusted is the perk line. The first gig's winning ending (+16) crosses it.
 
 signal reputation_changed(faction_id: StringName, value: float)
 
 const FACTION_DIR := "res://assets/data/factions"
 ## One homunculus in the piazza is a -15. Crossing this line marks the faction hostile.
 const HOSTILE_BELOW := -10.0
+const TRUSTED_AT := 12.0
+const ALLIED_AT := 20.0
 const FRIENDLY_AT := 20.0
 
 var _factions: Dictionary = {}
@@ -44,12 +46,34 @@ func get_reputation(faction_id: StringName) -> float:
 
 
 func attitude_toward_player(faction_id: StringName) -> String:
+	return standing_tier(faction_id)
+
+
+func standing_tier(faction_id: StringName) -> String:
 	var value := get_reputation(faction_id)
 	if value <= HOSTILE_BELOW:
 		return "hostile"
-	if value >= FRIENDLY_AT:
-		return "friendly"
+	if value >= ALLIED_AT:
+		return "allied"
+	if value >= TRUSTED_AT:
+		return "trusted"
 	return "neutral"
+
+
+func has_perk(faction_id: StringName) -> bool:
+	return get_reputation(faction_id) >= TRUSTED_AT
+
+
+func perk_text(faction_id: StringName) -> String:
+	match String(faction_id):
+		"masons":
+			return "Runeforge costs less while the Masons trust you."
+		"veil_guild":
+			return "Flasks gain an extra charge and stronger effects."
+		"city_watch":
+			return "Piazza lantern recovery is faster, and Watch jobs pay a bonus."
+		_:
+			return ""
 
 
 ## Symmetric: hostile if either side says so, otherwise allied if either side says so.

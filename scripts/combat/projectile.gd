@@ -74,7 +74,7 @@ func _physics_process(delta: float) -> void:
 	var query := PhysicsRayQueryParameters3D.create(global_position, to, _hit_mask)
 	query.collide_with_areas = true
 	query.collide_with_bodies = true
-	if _attacker is CollisionObject3D:
+	if is_instance_valid(_attacker) and _attacker is CollisionObject3D:
 		query.exclude = [_attacker]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
@@ -103,6 +103,13 @@ func _impact(collider: Object) -> void:
 			return
 		_spent = true
 		shield.ripple_at(global_position)
+		CombatJuice.hex_ripple(global_position, Color(0.75, 0.88, 1.0))
+		CombatJuice.hitstop(0.05)
+		CombatJuice.shake(0.18)
+		Sfx.play(&"parry")
+		if Satchel.has_rune(&"refractive_ward") and _attacker != null and shield.owner_body != null:
+			_reflect_at_caster(shield)
+			return
 		_spark(global_position)
 		queue_free()
 		return
@@ -113,6 +120,8 @@ func _impact(collider: Object) -> void:
 		_spent = true
 		hurt.receive_hit(_damage, _attacker)
 		_spark(global_position)
+		CombatJuice.shake(0.14)
+		Sfx.play(&"impact")
 		queue_free()
 		return
 	# Anything else the ray found is the piazza: a wall, a column, the fountain.
@@ -127,6 +136,28 @@ func _face(direction: Vector3) -> void:
 	if absf(direction.dot(Vector3.UP)) > 0.98:
 		up = Vector3.FORWARD
 	look_at(global_position + direction, up)
+
+
+func _reflect_at_caster(shield: ShieldDome) -> void:
+	var caster := _attacker as Node3D
+	if caster == null:
+		queue_free()
+		return
+	var origin := global_position
+	var aim := (caster.global_position + Vector3(0.0, 1.1, 0.0) - origin)
+	if aim.length_squared() < 0.0001:
+		aim = -_direction
+	# Reuse this bolt: retarget it at the original caster.
+	_spent = false
+	_attacker = shield.owner_body
+	_direction = aim.normalized()
+	_hit_mask = PhysicsLayers.WORLD | PhysicsLayers.ENEMY_HURT
+	collision_mask = _hit_mask
+	_traveled = 0.0
+	global_position = origin + _direction * 0.35
+	_face(_direction)
+	tint(Color(0.75, 0.9, 1.0))
+	CombatJuice.spark(origin)
 
 
 func _spark(at: Vector3) -> void:

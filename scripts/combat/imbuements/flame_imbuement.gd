@@ -24,4 +24,14 @@ func on_primary(user: Node) -> void:
 	if host == null:
 		host = user.get_tree().root
 	host.add_child(arc)
-	arc.launch(origin, direction, arc_damage, arc_speed, arc_range, user, burn_damage_per_second, burn_duration, tint)
+	var damage := arc_damage
+	var dps := burn_damage_per_second
+	if Satchel.buff_left(&"ember_oil") > 0.0:
+		damage *= 1.25
+		dps *= 1.3
+	if Satchel.has_rune(&"cinderwake"):
+		arc.leave_embers = true
+		dps *= 1.15
+	arc.launch(origin, direction, damage, arc_speed, arc_range, user, dps, burn_duration, tint)
+	CombatJuice.ember(origin)
+	Sfx.play(&"bolt")

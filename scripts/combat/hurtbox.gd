@@ -43,6 +43,9 @@ func receive_hit(amount: float, source: Node) -> void:
 	hit_received.emit(amount, source)
 	_apply_knockback(source)
 	_show_number(amount)
+	if amount >= 18.0:
+		CombatJuice.hitstop(0.045)
+		CombatJuice.shake(0.2)
 
 
 func _apply_knockback(source: Node) -> void:

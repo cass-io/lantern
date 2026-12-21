@@ -18,6 +18,8 @@ func _ready() -> void:
 		FactionManager.reputation_changed.connect(_on_reputation_changed)
 	if not QuestManager.quest_changed.is_connected(_on_quest_changed):
 		QuestManager.quest_changed.connect(_on_quest_changed)
+	if not Satchel.changed.is_connected(_on_quest_changed):
+		Satchel.changed.connect(_rebuild)
 	_rebuild()
 
 
@@ -75,8 +77,21 @@ func _rebuild() -> void:
 	lines.append("Standings")
 	for faction in FactionManager.all_factions():
 		var value := FactionManager.get_reputation(faction.id)
-		var attitude := FactionManager.attitude_toward_player(faction.id)
+		var attitude := FactionManager.standing_tier(faction.id)
 		lines.append("%s    %+d    %s" % [faction.display_name, int(round(value)), attitude])
+		if FactionManager.has_perk(faction.id):
+			lines.append("  Perk: %s" % FactionManager.perk_text(faction.id))
+	lines.append("")
+	lines.append("Satchel")
+	for id in Satchel.REAGENTS.keys():
+		lines.append("  %s  %d" % [Satchel.reagent_name(id), Satchel.reagent_count(id)])
+	var flask := Satchel.active()
+	if flask.is_empty():
+		lines.append("  Flask  none")
+	else:
+		lines.append("  Flask  %s" % flask.get("name", ""))
+	lines.append("  Sword rune  %s" % (Satchel.RUNES[Satchel.sword_rune]["name"] if Satchel.sword_rune != &"" else "none"))
+	lines.append("  Cloak rune  %s" % (Satchel.RUNES[Satchel.cloak_rune]["name"] if Satchel.cloak_rune != &"" else "none"))
 	lines.append("")
 	lines.append("Between factions")
 	var factions := FactionManager.all_factions()

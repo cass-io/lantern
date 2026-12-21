@@ -14,7 +14,10 @@ func on_block_pressed(user: Node) -> void:
 	if stats == null or stats.current_mana <= 0.5:
 		kit.announce("Not enough mana")
 		return
-	kit.raise_shield(user, shield_radius, tint)
+	var radius := shield_radius
+	if Satchel.buff_left(&"refractive") > 0.0:
+		radius *= 1.18
+	kit.raise_shield(user, radius, tint)
 
 
 func on_block_held(user: Node, delta: float) -> void:

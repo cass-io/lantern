@@ -38,7 +38,7 @@ From this folder, with the Godot binary on your `PATH`:
 godot --path .
 ```
 
-A headless check of movement, combat, mana, factions, dialogue, two gig endings, interaction, the new district, and the extra enemy archetypes:
+A headless check of movement, combat, mana, factions, dialogue, two gig endings, interaction, the district, alchemy, enchanting, the kiln tithe, and death respawn:
 
 ```bash
 godot --headless --path . --scene res://tests/smoke_test.tscn
@@ -67,15 +67,19 @@ It prints `SMOKE_OK` and exits 0 when the checks pass. That scene is not part of
 | Leave a conversation | Esc | B |
 | Journal (gigs and standings) | J or F1 | Back |
 | Speed readout | F3 | |
+| Use flask | F | |
+| Cycle flasks | Tab or 4 | |
+| Alchemy bench (once discovered) | K | |
+| Runeforge (once discovered) | G | |
 | Free the cursor | Esc | |
 
 The camera sits on the right shoulder and pivots there. **C** swaps shoulders. Hold **V** to tighten the aim. The crosshair stays at the center of the screen. Bolts, the thrown sword, and the fire crescent are aimed by a ray from the camera, then fly from the muzzle toward that point.
 
-On the ground, movement is an ordinary run. In the air, turning the camera while you hold a strafe key builds speed (a Source-style bhop). Jump on the landing frame, or hold jump, and that speed is kept. Alt in the air is a downward dodge; hitting the ground with it becomes a short slide. Walk speed, friction, air acceleration, the soft speed cap, dodge, and slide are exports on the **Player** root. Look, shoulder offset, and aim zoom are exports on **CameraRig**.
+On the ground, movement is an ordinary run. In the air, turning the camera while you hold a strafe key builds speed (a Source-style bhop). Jump on the landing frame, hold jump, or press jump a moment early or late (buffer and coyote time), and that speed is kept. Alt in the air is a downward dodge with a short invulnerability window; hitting the ground with it becomes a short slide. Speed kicks the camera FOV, and landings and slides throw dust. Walk speed, friction, air acceleration, the soft speed cap, dodge, and slide are exports on the **Player** root. Look, shoulder offset, and aim zoom are exports on **CameraRig**.
 
 **1 / 2 / 3** pick Recall, Flame, and Abjuration. The active name is under the mana bar. Recall's right click throws the sword (and recalls it if it is already out); **R** calls it back along a path that cuts. With the sword gone, the swing is a weak punch. Flame's slash spends mana and throws a burning crescent. Hold block on Abjuration for a pearlescent hex dome that drinks mana and shatters when the pool is empty. On the other imbuements, block is a short parry and then a guard. Spell numbers live on `assets/data/spells/mana_bolt.tres`. Imbuement numbers live on `assets/data/imbuements/`.
 
-Mana regenerates on its own. The HUD ignores the mouse on purpose: the layout spacer fills the middle of the window, and a control there would swallow the captured cursor's clicks before they reached combat. The dialogue panel and the journal do the same whenever they are closed. Opening either one frees the cursor and pauses movement, look, and combat. Closing it captures the cursor again, and left click is a swing.
+Mana regenerates on its own. The HUD ignores the mouse on purpose: the layout spacer fills the middle of the window, and a control there would swallow the captured cursor's clicks before they reached combat. The dialogue panel, the journal, the alchemy bench, and the Runeforge do the same whenever they are closed. Opening any of them frees the cursor and pauses movement, look, and combat. Closing it captures the cursor again, and left click is a swing.
 
 ## What to try
 
@@ -85,9 +89,13 @@ The wooden door in the plaster wall opens with **E**. The two crystal lamps can 
 
 Leave the piazza through the west, east, or south openings. The fights stay in those pockets: each new enemy has an aggro range and a home leash, so a chase does not spill into the dialogue square.
 
-- **West, Masons' yard.** A raised dock, crates, and a kiln warden. The warden is slow, armored, and winds up a wide swing. Slide under it or burn it with Flame. A teal alchemist on the dock throws bolts you can catch on the Abjuration dome.
-- **East, canal walk.** Water, a bridge, and an aqueduct lane for a bhop. The alchemist on the aqueduct telegraphs with a growing charge orb, then fires. Close with Recall or a hop, or block the bolt.
-- **South, underpass and back square.** A colonnade, crates, and a pair of small red skirmishers. They circle and take turns jabbing.
+- **West, Masons' yard.** A raised dock, crates, a kiln warden, and the Runeforge. The warden is slow, armored, and winds up a wide swing. Slide under it or burn it with Flame. A teal alchemist on the dock throws bolts you can catch on the Abjuration dome.
+- **East, canal walk.** Water, a bridge, canal moss, and an aqueduct lane for a bhop. The alchemist on the aqueduct telegraphs with a growing charge orb, then fires. Close with Recall or a hop, or block the bolt.
+- **South, underpass and back square.** A colonnade, crates, veil nectar, and a pair of small red skirmishers. They circle and take turns jabbing.
+
+The piazza also keeps an **Alchemist's Bench** by the stall. Press **E**, pick any two reagents, and brew. Every pair makes a useful flask. **F** drinks or throws the active flask; **Tab** or **4** cycles the belt. Fallen enemies drop glowing reagents; harvest nodes around the district do the same.
+
+The Runeforge in the yard binds a sword rune and a cloak rune. Those change how Recall, Flame, Abjuration, melee, or the air-dodge actually plays, and the sword takes the rune's color.
 
 ### The Cracked Conduit
 
@@ -107,9 +115,26 @@ Taking Vetch's job puts **The Cracked Conduit** under the health bars. You can f
 | Siphon it for the Veil | Violet and flickering. The stone stays split. | Veil +16, Watch −12, Masons −8 |
 | Seal it for the Watch | Cool blue-white, capped, and quiet. | Watch +16, Masons +8, Veil −12 |
 
-**J** or **F1** opens the journal: the gig, how it ended, and the faction board. Talk to all three again. Their answer depends on the ending and on whether your standing with them is warm or hostile. A line that requires the guild to already trust you stays hidden until it does.
+**J** or **F1** opens the journal: the gig, how it ended, standing tiers (Hostile / Neutral / Trusted / Allied), and any perk those tiers unlock. Talk to all three again. Their answer depends on the ending and on whether your standing with them is warm or hostile. A line that requires the guild to already trust you stays hidden until it does.
 
-Falling off the world, or losing all health, reloads the piazza. Faction numbers, the gig, and the conduit all reset on that reload on purpose: the autoloads would otherwise remember the last run. See the comment in `scripts/level/test_level.gd`.
+A first-gig win (+16) is enough to reach Trusted:
+- **Masons:** cheaper Runeforge costs.
+- **Veil:** extra flask charge and stronger draughts.
+- **Watch:** faster health and mana recovery in the piazza, plus a bonus if a Watch job is turned in to them.
+
+### The Kiln Tithe
+
+After the conduit is settled, the cold kiln in the Masons' yard offers a second gig. Search the canal lockbox and the back-square stash, then return to the kiln and choose:
+
+| Ending | What the district does | Standings |
+| --- | --- | --- |
+| Restore it to the Masons | The yard kiln burns warm gold again. | Masons +, Watch +, Veil − |
+| Sell the catalyst to the Veil | Violet residue on the canal lock. | Veil +, Watch −, Masons − |
+| Surrender it to the Watch | A seal on the kiln and a cooler light in the back square. | Watch +, Masons +, Veil − |
+
+The three contacts comment on whichever ending you pick, and on how the conduit was settled.
+
+Falling off the world, or losing all health, returns you to the fountain with full health and mana and resets the fights. Quest progress, faction standings, reagents, flasks, and runes stay. A fresh launch of the piazza still starts clean.
 
 ## Project structure
 

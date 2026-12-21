@@ -10,6 +10,7 @@ signal line_shown(speaker: String, body: String, choices: PackedStringArray)
 signal ended(dialogue_id: StringName)
 
 var journal_open := false
+var overlay_open := false
 ## Logical cursor, separate from the display server. A headless run cannot
 ## capture the OS cursor, but combat still needs to know the click is a swing.
 var _cursor_released := false
@@ -39,7 +40,12 @@ func capture_cursor() -> void:
 
 
 func blocks_gameplay() -> bool:
-	return _active or journal_open
+	return _active or journal_open or overlay_open
+
+
+func set_overlay_open(is_open: bool) -> void:
+	overlay_open = is_open
+	_apply_cursor()
 
 
 func speaker() -> String:

@@ -75,6 +75,18 @@ func _process(delta: float) -> void:
 		return
 	var zoom := 1.0 - exp(-aim_zoom_speed * delta)
 	var target_fov := aim_fov if _aiming else _rest_fov
+	if not _aiming:
+		var body := get_parent()
+		if body != null and body.has_method("horizontal_speed"):
+			var speed: float = body.call("horizontal_speed")
+			target_fov += clampf((speed - 6.0) * 0.85, 0.0, 8.0)
+	var shake := CombatJuice.shake_amount()
+	if shake > 0.0:
+		camera.h_offset = randf_range(-shake, shake) * 0.12
+		camera.v_offset = randf_range(-shake, shake) * 0.08
+	else:
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0
 	var target_length := _rest_length * aim_distance_scale if _aiming else _rest_length
 	camera.fov = lerpf(camera.fov, target_fov, zoom)
 	spring_arm.spring_length = lerpf(spring_arm.spring_length, target_length, zoom)
