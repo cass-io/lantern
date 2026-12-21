@@ -38,15 +38,27 @@ func _ready() -> void:
 	prompt_label.visible = false
 	notice_label.visible = false
 	death_label.visible = false
+	add_to_group("hud")
 	_build_crosshair()
 	_build_imbuement_label()
 	_build_speed_label()
 	_build_objective()
+	_build_belt()
+	_build_runes()
+	_build_toast()
+	_attach_panels()
 	_ignore_pointer(self)
 	_bind_player()
 	if not QuestManager.quest_changed.is_connected(_on_quest_changed):
 		QuestManager.quest_changed.connect(_on_quest_changed)
+	if not Satchel.changed.is_connected(_refresh_progress):
+		Satchel.changed.connect(_refresh_progress)
+	if not Satchel.toast.is_connected(_on_toast):
+		Satchel.toast.connect(_on_toast)
+	if not FactionManager.reputation_changed.is_connected(_on_rep):
+		FactionManager.reputation_changed.connect(_on_rep)
 	_on_quest_changed(&"")
+	_refresh_progress()
 
 
 func _ignore_pointer(node: Node) -> void:
@@ -93,6 +105,9 @@ func _process(delta: float) -> void:
 		_notice_time -= delta
 		if _notice_time <= 0.0:
 			notice_label.visible = false
+			var toast := get_node_or_null("Toast") as Label
+			if toast != null:
+				toast.visible = false
 	_refresh_speed()
 	var talking := DialogueManager.blocks_gameplay()
 	if _crosshair != null:
@@ -236,7 +251,11 @@ func _on_mana_changed(current: float, maximum: float) -> void:
 
 func _on_player_defeated() -> void:
 	death_label.visible = true
-	death_label.text = "Defeated\nThe piazza resets."
+	death_label.text = "Defeated\nYou wake at the fountain."
+
+
+func clear_death() -> void:
+	death_label.visible = false
 
 
 func _on_imbuement_changed(current: Imbuement) -> void:
@@ -269,3 +288,112 @@ func _on_target_changed(target: Interactable) -> void:
 func _on_prompt_changed(text: String) -> void:
 	prompt_label.text = "Press E  —  %s" % text
 	prompt_label.visible = true
+
+
+func _build_belt() -> void:
+	var label := Label.new()
+	label.name = "FlaskBelt"
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.anchor_left = 0.0
+	label.anchor_top = 1.0
+	label.anchor_bottom = 1.0
+	label.offset_left = 28.0
+	label.offset_top = -78.0
+	label.offset_right = 520.0
+	label.offset_bottom = -48.0
+	label.add_theme_font_size_override("font_size", 16)
+	label.add_theme_color_override("font_color", Color(0.85, 0.95, 0.8))
+	add_child(label)
+
+
+func _build_runes() -> void:
+	var label := Label.new()
+	label.name = "RuneReadout"
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.anchor_left = 0.0
+	label.offset_left = 28.0
+	label.offset_top = 214.0
+	label.offset_right = 520.0
+	label.offset_bottom = 258.0
+	label.add_theme_font_size_override("font_size", 15)
+	label.add_theme_color_override("font_color", Color(0.92, 0.86, 0.7))
+	add_child(label)
+
+
+func _build_toast() -> void:
+	var label := Label.new()
+	label.name = "Toast"
+	label.visible = false
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.anchor_left = 0.5
+	label.anchor_right = 0.5
+	label.offset_left = -220.0
+	label.offset_top = 108.0
+	label.offset_right = 220.0
+	label.offset_bottom = 140.0
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 18)
+	label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.7))
+	add_child(label)
+
+
+func _attach_panels() -> void:
+	var alchemy := AlchemyUi.new()
+	add_child(alchemy)
+	var enchant := EnchantUi.new()
+	add_child(enchant)
+
+
+func _refresh_progress() -> void:
+	var belt := get_node_or_null("FlaskBelt") as Label
+	if belt != null:
+		var flask := Satchel.active()
+		if flask.is_empty():
+			belt.text = "Flask  —  none    F use   Tab cycle"
+		else:
+			belt.text = "Flask  %s  x%d    F use   Tab cycle" % [flask.get("name", ""), int(flask.get("charges", 1))]
+	var runes := get_node_or_null("RuneReadout") as Label
+	if runes != null:
+		runes.text = "Sword rune  %s\nCloak rune  %s" % [_rune_label(Satchel.sword_rune), _rune_label(Satchel.cloak_rune)]
+	_tint_sword()
+
+
+func _rune_label(rune_id: StringName) -> String:
+	if rune_id == &"" or not Satchel.RUNES.has(rune_id):
+		return "none"
+	return String(Satchel.RUNES[rune_id]["name"])
+
+
+func _on_toast(text: String) -> void:
+	var toast := get_node_or_null("Toast") as Label
+	if toast == null:
+		return
+	toast.text = text
+	toast.visible = true
+	_notice_time = 2.2
+	notice_label.visible = false
+
+
+func _on_rep(_faction_id: StringName, _value: float) -> void:
+	_refresh_progress()
+
+
+func _tint_sword() -> void:
+	if _player == null:
+		return
+	var tint := Satchel.sword_tint()
+	var animator := _player.get_node_or_null("Visual/Animator")
+	if animator == null:
+		return
+	var weapon := animator.get("_weapon") as Node3D
+	if weapon == null:
+		return
+	for mesh in weapon.find_children("*", "MeshInstance3D", true):
+		var inst := mesh as MeshInstance3D
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = tint
+		mat.emission_enabled = Satchel.sword_rune != &""
+		mat.emission = tint
+		mat.emission_energy_multiplier = 1.6
+		inst.material_override = mat
+

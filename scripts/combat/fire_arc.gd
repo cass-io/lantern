@@ -8,6 +8,8 @@ var burn_dps := 5.0
 var burn_duration := 2.4
 var speed := 13.0
 var max_range := 10.0
+var leave_embers := false
+var _ember_step := 0.0
 
 var _direction := Vector3.FORWARD
 var _attacker: Node
@@ -47,7 +49,7 @@ func _physics_process(delta: float) -> void:
 	var to := global_position + step
 	var space := get_world_3d().direct_space_state
 	var exclude: Array[RID] = []
-	if _attacker is CollisionObject3D:
+	if is_instance_valid(_attacker) and _attacker is CollisionObject3D:
 		exclude = [(_attacker as CollisionObject3D).get_rid()]
 	var world_query := PhysicsRayQueryParameters3D.create(global_position, to, PhysicsLayers.WORLD)
 	world_query.collide_with_bodies = true
@@ -67,6 +69,10 @@ func _physics_process(delta: float) -> void:
 		_burn(hurt_hit.collider)
 	global_position = to
 	_traveled += step.length()
+	_ember_step += step.length()
+	if leave_embers and _ember_step > 1.1:
+		_ember_step = 0.0
+		_drop_ember()
 	_face(_direction)
 	for area in get_overlapping_areas():
 		_burn(area)
@@ -91,6 +97,18 @@ func _burn(area: Area3D) -> void:
 		existing.name = "Burn"
 		stats.add_child(existing)
 	existing.setup(stats, burn_dps, burn_duration)
+
+
+func _drop_ember() -> void:
+	CombatJuice.ember(global_position)
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if not is_instance_valid(node) or not node is Node3D:
+			continue
+		if (node as Node3D).global_position.distance_to(global_position) > 1.6:
+			continue
+		var hurt := node.get_node_or_null("Hurtbox") as Hurtbox
+		if hurt != null and hurt.stats != null:
+			hurt.stats.take_damage(burn_dps * 0.45)
 
 
 func _face(direction: Vector3) -> void:

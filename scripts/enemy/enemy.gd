@@ -246,8 +246,28 @@ func apply_hit_reaction(impulse: Vector3) -> void:
 	velocity.y = maxf(velocity.y, 2.0 * knockback_scale)
 	_stagger_left = stagger_time
 	_state = State.STAGGER
+	CombatJuice.shake(0.12)
 	if _health_bar != null:
 		_health_bar.reveal()
+
+
+func _drop_reagent() -> void:
+	var host := get_tree().current_scene
+	if host == null:
+		host = get_parent()
+	if host == null:
+		return
+	var id := &"veil_nectar"
+	match String(archetype):
+		"enforcer":
+			id = &"kiln_ash"
+		"alchemist":
+			id = &"canal_moss"
+		"skirmisher":
+			id = &"conduit_shard"
+		_:
+			id = &"veil_nectar"
+	ReagentPickup.spawn(global_position, id, host)
 
 
 func _on_attack_finished() -> void:
@@ -442,6 +462,11 @@ func _on_died() -> void:
 	_state = State.DEAD
 	_hide_telegraph()
 	set_physics_process(false)
+	CombatJuice.burst(global_position + Vector3(0.0, 1.0, 0.0), Color(0.95, 0.55, 0.25), 14, 4.0)
+	CombatJuice.hitstop(0.07)
+	CombatJuice.shake(0.28)
+	Sfx.play(&"heavy")
+	_drop_reagent()
 	if faction_id != StringName():
 		FactionManager.note_defeat(faction_id, standing_loss_on_defeat, rival_gain_on_defeat)
 	set_deferred("collision_layer", 0)

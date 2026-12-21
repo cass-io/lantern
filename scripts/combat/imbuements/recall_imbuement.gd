@@ -41,6 +41,12 @@ func on_secondary(user: Node) -> bool:
 	host.add_child(sword)
 	sword.launch(origin, direction, throw_damage, throw_speed, throw_range, user, tint)
 	sword.recall_damage = recall_damage
+	if Satchel.has_rune(&"returning_edge"):
+		sword.recall_damage *= 1.45
+		sword.recall_pull = 1.6
+		sword.refund_mana = 5.0
+	Sfx.play(&"swing")
+	CombatJuice.spark(origin)
 	sword.caught.connect(kit.notify_sword_caught)
 	kit.note_thrown(sword)
 	return true

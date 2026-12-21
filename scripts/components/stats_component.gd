@@ -14,9 +14,13 @@ signal died
 @export var max_mana: float = 0.0
 ## Mana restored per second while alive and not already full. Enemies leave this at 0.
 @export var mana_regen_per_second: float = 0.0
+## Health restored per second while alive. Enemies leave this at 0.
+@export var health_regen_per_second: float = 0.0
 
 var current_health: float = 0.0
 var current_mana: float = 0.0
+var bonus_mana_regen: float = 0.0
+var bonus_health_regen: float = 0.0
 
 var _dead := false
 
@@ -29,9 +33,22 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _dead or mana_regen_per_second <= 0.0:
+	if _dead:
 		return
-	restore_mana(mana_regen_per_second * delta)
+	var mana_rate := mana_regen_per_second + bonus_mana_regen
+	if mana_rate > 0.0:
+		restore_mana(mana_rate * delta)
+	var health_rate := health_regen_per_second + bonus_health_regen
+	if health_rate > 0.0:
+		heal(health_rate * delta)
+
+
+func revive() -> void:
+	_dead = false
+	current_health = max_health
+	current_mana = max_mana
+	health_changed.emit(current_health, max_health)
+	mana_changed.emit(current_mana, max_mana)
 
 
 func is_dead() -> bool:

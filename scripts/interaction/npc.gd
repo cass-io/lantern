@@ -34,10 +34,16 @@ func get_prompt() -> String:
 
 
 func _on_interact(_by: Node) -> void:
-	if dialogue == null or DialogueManager.is_open():
+	if DialogueManager.is_open():
+		return
+	var talk := dialogue
+	var follow := KilnDialogues.for_speaker(speaker_name)
+	if follow != null:
+		talk = follow
+	if talk == null:
 		return
 	_talking = true
-	if not DialogueManager.start(dialogue):
+	if not DialogueManager.start(talk):
 		_talking = false
 
 

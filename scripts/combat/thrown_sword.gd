@@ -12,6 +12,8 @@ signal impacted
 
 var damage := 16.0
 var recall_damage := 12.0
+var recall_pull := 0.0
+var refund_mana := 0.0
 var speed := 20.0
 var recall_speed := 24.0
 var max_range := 16.0
@@ -91,7 +93,7 @@ func _move(step: Vector3, hurting_on_the_way: bool) -> void:
 	var query := PhysicsRayQueryParameters3D.create(global_position, to, mask)
 	query.collide_with_areas = true
 	query.collide_with_bodies = true
-	if _attacker is CollisionObject3D:
+	if is_instance_valid(_attacker) and _attacker is CollisionObject3D:
 		query.exclude = [_attacker]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
@@ -137,6 +139,18 @@ func _damage_recall(collider: Object) -> void:
 		return
 	_recall_hits[hurt] = true
 	hurt.receive_hit(recall_damage, _attacker)
+	CombatJuice.spark(global_position)
+	if recall_pull > 0.0:
+		var body := hurt.get_body()
+		if body is CharacterBody3D and _attacker is Node3D:
+			var toward := (_attacker as Node3D).global_position - (body as Node3D).global_position
+			toward.y = 0.0
+			if toward.length_squared() > 0.0001:
+				(body as CharacterBody3D).velocity += toward.normalized() * recall_pull
+	if refund_mana > 0.0 and _attacker != null:
+		var stats := _attacker.get_node_or_null("Stats") as StatsComponent
+		if stats != null:
+			stats.restore_mana(refund_mana)
 
 
 func _hurt_lodged() -> void:

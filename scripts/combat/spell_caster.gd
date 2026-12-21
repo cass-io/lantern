@@ -44,6 +44,8 @@ func try_cast(direction: Vector3) -> bool:
 	# inside the caster's body. The bolt still leaves from the hand.
 	var origin := muzzle.global_position + aim * 0.18
 	projectile.launch(origin, aim, spell.damage, spell.speed, spell.max_range, stats.get_parent())
+	Sfx.play(&"bolt")
+	CombatJuice.spark(origin)
 	cast_succeeded.emit(spell)
 	return true
 

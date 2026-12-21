@@ -101,6 +101,20 @@ func start_quest(quest_id: StringName) -> void:
 	quest_changed.emit(quest_id)
 
 
+func set_objective(quest_id: StringName, objective_id: StringName) -> void:
+	if state_name(quest_id) != "active":
+		return
+	var quest := get_quest(quest_id)
+	if quest == null:
+		return
+	for i in quest.objectives.size():
+		var objective := quest.objectives[i]
+		if objective != null and objective.id == objective_id:
+			_objective_index[quest_id] = i
+			quest_changed.emit(quest_id)
+			return
+
+
 func advance_quest(quest_id: StringName, objective_id: StringName = &"") -> void:
 	if state_name(quest_id) != "active":
 		return

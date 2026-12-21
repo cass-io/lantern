@@ -31,7 +31,7 @@ func _run() -> void:
 		_finish()
 		return
 
-	for action in ["move_forward", "jump", "sprint", "attack", "cast", "interact", "toggle_standings", "toggle_journal", "block", "aim", "shoulder_swap", "dodge", "recall", "imbuement_1", "imbuement_next", "toggle_speed"]:
+	for action in ["move_forward", "jump", "sprint", "attack", "cast", "interact", "toggle_standings", "toggle_journal", "block", "aim", "shoulder_swap", "dodge", "recall", "imbuement_1", "imbuement_next", "toggle_speed", "use_flask", "cycle_flask", "open_alchemy", "open_enchant"]:
 		_check(InputMap.has_action(action), "InputMap is missing '%s'." % action)
 
 	var camera := player.get_node_or_null("CameraRig/SpringArm3D/Camera3D") as Camera3D
@@ -121,6 +121,7 @@ func _run() -> void:
 	await _check_imbuements(level, player, enemy, enemy_stats, melee, forward)
 	await _check_gig(level, player, enemy, enemy_stats, melee)
 	await _check_district_and_archetypes(level, player)
+	await _check_alchemy_enchant_and_gig(level, player)
 
 	var loss: float = enemy.standing_loss_on_defeat
 	var gain: float = enemy.rival_gain_on_defeat
@@ -137,6 +138,12 @@ func _run() -> void:
 	var interactor := player.get_node("Visual/Interactor") as Interactor
 	player.global_position = door.global_position + Vector3(0.65, 0.3, 1.8)
 	player.velocity = Vector3.ZERO
+	player.get_node("Visual").rotation.y = Facing.yaw_toward(Vector3(0, 0, -1))
+	Input.action_release("attack")
+	for _i in 30:
+		if (player.get_node("Melee") as MeleeAttack).can_attack():
+			break
+		await get_tree().physics_frame
 	player.get_node("Visual").rotation.y = Facing.yaw_toward(Vector3(0, 0, -1))
 	for _i in 8:
 		await get_tree().physics_frame
@@ -164,12 +171,15 @@ func _run() -> void:
 	interactor.try_interact()
 	_check(lamp.light != null and lamp.light.visible, "Spending mana should relight the lamp.")
 
+	await _check_respawn_persistence(level, player)
+
 	var saw_defeat := [false]
 	player.defeated.connect(func() -> void: saw_defeat[0] = true)
 	player_stats.take_damage(10000.0)
 	await get_tree().process_frame
 	_check(saw_defeat[0], "Losing all health should defeat the player (the piazza then reloads).")
 	_check((level.get_node("HUD/DeathLabel") as Label).visible, "The HUD should show the defeat line.")
+	_check((level.get_node("HUD/DeathLabel") as Label).text.contains("fountain"), "Death should promise a fountain respawn, not a full reset.")
 
 	_finish()
 
@@ -806,6 +816,190 @@ func _check_imbuements(level: Node, player: CharacterBody3D, enemy: CharacterBod
 	Input.action_release("block")
 	for _i in 6:
 		await get_tree().physics_frame
+
+
+func _check_alchemy_enchant_and_gig(level: Node, player: CharacterBody3D) -> void:
+	_check(level.get_node_or_null("AlchemyBench") != null, "The piazza should have an Alchemist's Bench.")
+	_check(level.get_node_or_null("Runeforge") != null, "The Masons' yard should have a Runeforge.")
+	_check(level.get_node_or_null("KilnNotice") != null, "The kiln tithe notice should stand in the yard.")
+	_check(level.get_node_or_null("CanalLock") != null, "The canal lockbox should be on the canal walk.")
+	_check(level.get_node_or_null("BackStash") != null, "The back-square stash should be placed.")
+	_check(get_tree().get_nodes_in_group("harvest_node").size() >= 4, "Harvest nodes should dot the district.")
+
+	Satchel.reset()
+	Satchel.add_reagent(&"canal_moss", 2)
+	Satchel.add_reagent(&"conduit_shard", 2)
+	Satchel.add_reagent(&"kiln_ash", 2)
+	Satchel.add_reagent(&"veil_nectar", 2)
+	var preview := Satchel.preview(&"canal_moss", &"conduit_shard")
+	_check(str(preview.get("name", "")) == "Sunleaf Tonic", "Moss and shard should preview Sunleaf Tonic.")
+	var flask := Satchel.brew(&"canal_moss", &"conduit_shard")
+	_check(not flask.is_empty() and Satchel.flasks.size() == 1, "Brewing should produce a flask.")
+	var stats := player.get_node("Stats") as StatsComponent
+	stats.take_damage(40.0)
+	var hurt := stats.current_health
+	player.get_node("FlaskBelt").call("try_use")
+	_check(stats.current_health > hurt + 10.0, "Drinking Sunleaf Tonic should heal.")
+
+	_check(Satchel.craft_rune(&"siphon_strike"), "Siphon Strike should bind when reagents remain.")
+	_check(Satchel.has_rune(&"siphon_strike"), "The sword rune should stay equipped.")
+	stats.current_mana = 10.0
+	var dummy := get_tree().get_first_node_in_group("enemy") as CharacterBody3D
+	if dummy != null:
+		var hurtbox := dummy.get_node("Hurtbox") as Hurtbox
+		player._on_melee_hit(25.0, hurtbox)
+		_check(stats.current_mana > 14.0, "Siphon Strike should restore mana on a melee hit.")
+
+	# Faction perk: brace-level mason standing cheapens a two-ash rune.
+	FactionManager.reset_reputation()
+	var cost_before := Satchel.rune_cost(&"cinderwake")
+	FactionManager.add_reputation(&"masons", 16.0)
+	_check(FactionManager.standing_tier(&"masons") == "trusted", "Masons at +16 should read as Trusted.")
+	_check(FactionManager.has_perk(&"masons"), "Trusted Masons should unlock the Runeforge perk.")
+	var cost_after := Satchel.rune_cost(&"cinderwake")
+	_check(int(cost_after.get(&"kiln_ash", 0)) < int(cost_before.get(&"kiln_ash", 2)), "The Masons perk should cheapen rune costs.")
+
+	FactionManager.add_reputation(&"veil_guild", 16.0)
+	_check(FactionManager.has_perk(&"veil_guild"), "Trusted Veil should unlock the catalyst perk.")
+	FactionManager.add_reputation(&"city_watch", 16.0)
+	_check(FactionManager.has_perk(&"city_watch"), "Trusted Watch should unlock the lantern perk.")
+	player.global_position = Vector3(0.0, 0.4, 6.0)
+	stats.current_health = 40.0
+	stats.current_mana = 10.0
+	for _i in 30:
+		await get_tree().physics_frame
+	_check(stats.current_health > 40.5, "Watch perk should speed health recovery in the piazza.")
+
+	# Second gig: settle the conduit, recover clues, pick a mason ending.
+	QuestManager.reset()
+	QuestManager.start_quest(&"cracked_conduit")
+	QuestManager.complete_quest(&"cracked_conduit", &"stabilized")
+	QuestManager.set_flag(&"conduit_outcome", "stabilized")
+	var kiln := level.get_node("KilnNotice") as KilnTithe
+	await _stand_at(player, kiln)
+	var interactor := player.get_node("Visual/Interactor") as Interactor
+	_check(interactor.get_target() == kiln, "Standing at the kiln should offer the tithe notice.")
+	interactor.try_interact()
+	await get_tree().process_frame
+	_check(DialogueManager.is_open(), "The kiln notice should open.")
+	await _tap_key(KEY_1)
+	_check(QuestManager.state_name(&"kiln_tithe") == "active", "Taking the notice should start The Kiln Tithe.")
+	await _press_action(&"interact")
+
+	var canal := level.get_node("CanalLock") as KilnTithe
+	await _stand_at(player, canal)
+	interactor.try_interact()
+	await get_tree().process_frame
+	_check(QuestManager.get_flag(&"kiln_canal") == "found", "The canal lockbox should count as found.")
+	await _press_action(&"interact")
+
+	var stash := level.get_node("BackStash") as KilnTithe
+	await _stand_at(player, stash)
+	interactor.try_interact()
+	await get_tree().process_frame
+	_check(QuestManager.get_flag(&"kiln_stash") == "found", "The back-square stash should count as found.")
+	await _press_action(&"interact")
+
+	await _stand_at(player, kiln)
+	interactor.try_interact()
+	await get_tree().process_frame
+	_check(DialogueManager.choice_count() == 3, "The kiln should offer three endings.")
+	await _tap_key(KEY_1)
+	_check(QuestManager.state_name(&"kiln_tithe") == "completed", "Restoring the tithe should complete the gig.")
+	_check(QuestManager.get_flag(&"kiln_outcome") == "restored", "The mason ending should write the restored flag.")
+	if DialogueManager.is_open():
+		DialogueManager.dismiss()
+	await get_tree().process_frame
+
+	await _press_action(&"toggle_journal")
+	var journal_text := (level.get_node("HUD/Standings/Readout") as Label).text
+	_check(journal_text.contains("The Kiln Tithe") and (journal_text.contains("Trusted") or journal_text.contains("allied") or journal_text.contains("Allied")), "The journal should show the new gig and standing tiers.")
+	_check(journal_text.contains("Perk:"), "The journal should list active faction perks.")
+	await _press_action(&"toggle_journal")
+
+	# Panels must release combat clicks after they close.
+	Satchel.discover_bench()
+	AlchemyUi.open_panel()
+	await get_tree().process_frame
+	_check(AlchemyUi.is_panel_open(), "The alchemy panel should open.")
+	AlchemyUi.close_panel()
+	await get_tree().process_frame
+	_check(not DialogueManager.cursor_released(), "Closing alchemy should recapture the mouse.")
+	_check_ignores_mouse(level.get_node("HUD/Alchemy"))
+	Satchel.discover_forge()
+	EnchantUi.open_panel()
+	await get_tree().process_frame
+	EnchantUi.close_panel()
+	await get_tree().process_frame
+	_check(not DialogueManager.cursor_released(), "Closing the Runeforge should recapture the mouse.")
+	_check_ignores_mouse(level.get_node("HUD/Enchant"))
+
+	var melee := player.get_node("Melee") as MeleeAttack
+	var enemy := get_tree().get_first_node_in_group("enemy") as CharacterBody3D
+	if enemy != null:
+		var enemy_stats := enemy.get_node("Stats") as StatsComponent
+		enemy_stats.heal(1000.0)
+		player.velocity = Vector3.ZERO
+		player.global_position = Vector3(0.0, 0.4, 6.0)
+		var rig := player.get_node("CameraRig") as Node3D
+		var forward := -rig.global_transform.basis.z
+		forward.y = 0.0
+		forward = forward.normalized()
+		player.get_node("Visual").rotation.y = Facing.yaw_toward(forward)
+		enemy.set_physics_process(false)
+		enemy.global_position = player.global_position + forward * 1.15
+		enemy.velocity = Vector3.ZERO
+		await _until_ready(melee, player.get_node("SpellCaster") as SpellCaster)
+		for _i in 4:
+			await get_tree().physics_frame
+		var before := enemy_stats.current_health
+		await _click_attack()
+		for _i in 22:
+			await get_tree().physics_frame
+		_check(before - enemy_stats.current_health > 2.0, "Left click should still attack after alchemy and enchanting panels close.")
+		Input.action_release("attack")
+		await _until_ready(melee, player.get_node("SpellCaster") as SpellCaster)
+	FactionManager.reset_reputation()
+	QuestManager.reset()
+	Satchel.reset()
+
+
+func _check_respawn_persistence(level: Node, player: CharacterBody3D) -> void:
+	QuestManager.start_quest(&"cracked_conduit")
+	QuestManager.complete_quest(&"cracked_conduit", &"siphoned")
+	FactionManager.add_reputation(&"veil_guild", 8.0)
+	Satchel.add_reagent(&"veil_nectar", 3)
+	if Satchel.flasks.is_empty():
+		Satchel.add_reagent(&"canal_moss", 1)
+		Satchel.add_reagent(&"kiln_ash", 1)
+		Satchel.brew(&"canal_moss", &"kiln_ash")
+	if not Satchel.has_rune(&"gale_step"):
+		Satchel.add_reagent(&"canal_moss", 2)
+		Satchel.craft_rune(&"gale_step")
+	var quest_before := QuestManager.state_name(&"cracked_conduit")
+	var veil_before := FactionManager.get_reputation(&"veil_guild")
+	var nectar_before := Satchel.reagent_count(&"veil_nectar")
+	var flasks_before := Satchel.flasks.size()
+	var rune_before := Satchel.cloak_rune
+	var stats := player.get_node("Stats") as StatsComponent
+	stats.take_damage(10000.0)
+	await get_tree().process_frame
+	_check(stats.is_dead(), "The persistence check needs a real death.")
+	if player.has_method("respawn_at_fountain"):
+		player.call("respawn_at_fountain")
+	for _i in 8:
+		await get_tree().physics_frame
+	_check(not stats.is_dead(), "Respawn should revive the player.")
+	_check(is_equal_approx(stats.current_health, stats.max_health), "Respawn should restore full health.")
+	_check(is_equal_approx(stats.current_mana, stats.max_mana), "Respawn should restore full mana.")
+	_check(player.global_position.distance_to(Vector3(0.0, 0.35, 8.0)) < 1.2, "Respawn should return the player to the fountain.")
+	_check(QuestManager.state_name(&"cracked_conduit") == quest_before, "Death should keep quest progress.")
+	_check(is_equal_approx(FactionManager.get_reputation(&"veil_guild"), veil_before), "Death should keep faction standings.")
+	_check(Satchel.reagent_count(&"veil_nectar") == nectar_before, "Death should keep reagents.")
+	_check(Satchel.flasks.size() == flasks_before, "Death should keep brewed flasks.")
+	_check(Satchel.cloak_rune == rune_before, "Death should keep enchantments.")
+	_check(get_tree().get_nodes_in_group("enemy").size() >= 1, "Respawn should restore enemy encounters.")
+	_check(level.get_node_or_null("Homunculus") != null, "The piazza homunculus should return after a respawn.")
 
 
 func _base_or(melee: MeleeAttack, fallback: float) -> float:

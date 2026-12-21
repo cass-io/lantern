@@ -23,7 +23,8 @@ signal defeated
 @export var air_acceleration: float = 20.0
 @export var air_wish_speed: float = 2.3
 @export var jump_velocity: float = 5.6
-@export var jump_buffer_time: float = 0.12
+@export var jump_buffer_time: float = 0.14
+@export var coyote_time: float = 0.12
 @export var soft_speed_cap: float = 13.0
 @export var soft_cap_brake: float = 1.1
 @export var rotation_speed: float = 12.0
@@ -54,10 +55,15 @@ var _dying := false
 var _hitstun := 0.0
 var _blocking := false
 var _jump_buffer := 0.0
+var _coyote_left := 0.0
 var _dodge_left := 0.0
 var _wavedash_left := 0.0
 var _slide_left := 0.0
+var _iframe_left := 0.0
+var _was_on_floor := true
+var _slide_trail := 0.0
 var _base_melee_damage := 25.0
+var _belt: FlaskBelt
 
 
 func _ready() -> void:
@@ -66,6 +72,11 @@ func _ready() -> void:
 	_base_melee_damage = melee.damage
 	stats.died.connect(_on_died)
 	hurtbox.hit_received.connect(hit_flash.flash)
+	_belt = FlaskBelt.new()
+	_belt.name = "FlaskBelt"
+	add_child(_belt)
+	if melee.hitbox != null and not melee.hitbox.hit.is_connected(_on_melee_hit):
+		melee.hitbox.hit.connect(_on_melee_hit)
 
 
 func _ensure_imbuements() -> ImbuementController:
@@ -105,6 +116,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("dodge"):
 		_try_dodge()
 		return
+	if event.is_action_pressed("use_flask"):
+		_belt.try_use()
+		return
+	if event.is_action_pressed("cycle_flask") or event.is_action_pressed("cycle_flask_alt"):
+		Satchel.cycle_flask(1)
+		return
 	# Mouse clicks while the cursor is released are handled by the camera rig
 	# (it recaptures). Gamepad attack and cast still arrive here.
 	if event is InputEventMouseButton and DialogueManager.cursor_released():
@@ -130,11 +147,15 @@ func _physics_process(delta: float) -> void:
 
 	_tick_block(delta)
 	_tick_timers(delta)
+	Satchel.tick_buffs(delta)
+	_tick_buffs()
 	if _hitstun > 0.0:
 		_hitstun = maxf(0.0, _hitstun - delta)
 
 	var wish := _wish_direction()
 	var wishspeed := sprint_speed if Input.is_action_pressed("sprint") else move_speed
+	if Satchel.buff_left(&"quicksilver") > 0.0:
+		wishspeed *= 1.18 + 0.08 * Satchel.buff_potency(&"quicksilver")
 	if melee.is_attacking():
 		wishspeed *= attack_move_scale
 	if _blocking:
@@ -143,13 +164,18 @@ func _physics_process(delta: float) -> void:
 		wishspeed *= 0.35
 
 	var grounded := is_on_floor()
-	var hopping := false
 	if grounded:
-		var want_jump := Input.is_action_pressed("jump") or _jump_buffer > 0.0
-		if want_jump:
-			hopping = true
-			_jump_buffer = 0.0
-			velocity.y = jump_velocity
+		_coyote_left = coyote_time
+	var hopping := false
+	var buffered := Input.is_action_pressed("jump") or _jump_buffer > 0.0
+	var coyote_jump := (not grounded) and _coyote_left > 0.0 and _jump_buffer > 0.0
+	if (grounded and buffered) or coyote_jump:
+		hopping = true
+		_jump_buffer = 0.0
+		_coyote_left = 0.0
+		velocity.y = jump_velocity
+		Sfx.play(&"bhop")
+	if grounded:
 		if hopping:
 			pass
 		elif _slide_left > 0.0:
@@ -173,6 +199,14 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if is_on_floor() and not grounded and _wavedash_left > 0.0:
 		_begin_slide()
+	elif is_on_floor() and not _was_on_floor:
+		CombatJuice.dust(global_position)
+	_was_on_floor = is_on_floor()
+	if _slide_left > 0.0:
+		_slide_trail -= delta
+		if _slide_trail <= 0.0:
+			_slide_trail = 0.05
+			CombatJuice.trail_puff(global_position + Vector3(0.0, 0.15, 0.0), Color(0.75, 0.85, 1.0))
 
 
 func _gameplay_blocked() -> bool:
@@ -211,6 +245,9 @@ func _tick_timers(delta: float) -> void:
 	else:
 		_jump_buffer = maxf(0.0, _jump_buffer - delta)
 	_dodge_left = maxf(0.0, _dodge_left - delta)
+	_iframe_left = maxf(0.0, _iframe_left - delta)
+	if not is_on_floor():
+		_coyote_left = maxf(0.0, _coyote_left - delta)
 	if not is_on_floor() and _wavedash_left > 0.0:
 		_wavedash_left = maxf(0.0, _wavedash_left - delta)
 	if is_on_floor() and _slide_left > 0.0:
@@ -225,11 +262,19 @@ func _try_dodge() -> void:
 	var direction := _wish_direction()
 	if direction == Vector3.ZERO:
 		direction = _camera_flat_forward()
-	velocity.x = direction.x * dodge_speed
-	velocity.z = direction.z * dodge_speed
+	var speed := dodge_speed
+	if Satchel.has_rune(&"gale_step"):
+		speed *= 1.28
+	if Satchel.buff_left(&"quicksilver") > 0.0:
+		speed *= 1.15
+	velocity.x = direction.x * speed
+	velocity.z = direction.z * speed
 	velocity.y = -dodge_drop
 	_dodge_left = dodge_cooldown
 	_wavedash_left = wavedash_window
+	_iframe_left = 0.28
+	Sfx.play(&"slide")
+	CombatJuice.trail_puff(global_position + Vector3(0.0, 0.4, 0.0), Color(0.7, 0.85, 1.0))
 
 
 func _begin_slide() -> void:
@@ -238,13 +283,22 @@ func _begin_slide() -> void:
 	if speed < 0.2:
 		_wavedash_left = 0.0
 		return
-	if speed < slide_speed:
-		flat = flat.normalized() * slide_speed
+	var slide := slide_speed
+	var duration := slide_time
+	if Satchel.has_rune(&"gale_step"):
+		slide *= 1.25
+		duration *= 1.2
+	if speed < slide:
+		flat = flat.normalized() * slide
 	velocity.x = flat.x
 	velocity.z = flat.z
 	velocity.y = 0.0
-	_slide_left = slide_time
+	_slide_left = duration
 	_wavedash_left = 0.0
+	_iframe_left = maxf(_iframe_left, 0.18)
+	CombatJuice.dust(global_position, Color(0.7, 0.78, 0.9))
+	if Satchel.has_rune(&"gale_step"):
+		Satchel.set_buff(&"quicksilver", 1.1, 1.0)
 
 
 func _try_player_attack() -> void:
@@ -253,6 +307,7 @@ func _try_player_attack() -> void:
 	_face_camera_yaw()
 	melee.damage = _base_melee_damage * _imbuements.melee_scale(self)
 	if melee.try_attack():
+		Sfx.play(&"swing")
 		_imbuements.on_primary(self)
 
 
@@ -330,9 +385,19 @@ func camera_aim_point(reach: float) -> Vector3:
 
 ## A shield, parry, or guard can shrink this to zero.
 func filter_incoming_hit(amount: float, source: Node, at: Vector3) -> float:
+	if _iframe_left > 0.0:
+		return 0.0
+	if Satchel.buff_left(&"refractive") > 0.0:
+		amount *= 0.72
 	if _imbuements == null:
 		return amount
-	return _imbuements.filter_hit(self, amount, source, at)
+	var passed := _imbuements.filter_hit(self, amount, source, at)
+	if passed <= 0.0:
+		CombatJuice.hitstop(0.05)
+		CombatJuice.shake(0.22)
+		CombatJuice.hex_ripple(at, Color(0.75, 0.88, 1.0))
+		Sfx.play(&"parry")
+	return passed
 
 
 func apply_hit_reaction(impulse: Vector3) -> void:
@@ -396,8 +461,61 @@ func _begin_defeat() -> void:
 	await get_tree().create_timer(1.6).timeout
 	if not is_inside_tree():
 		return
-	# Respawn is a reload of the scene this body was placed in. A test that
-	# instances the piazza under its own scene must not have that scene restarted.
-	var running := get_tree().current_scene
-	if running != null and get_parent() == running:
-		get_tree().reload_current_scene()
+	respawn_at_fountain()
+
+
+func respawn_at_fountain() -> void:
+	_dying = false
+	_alive = true
+	_hitstun = 0.0
+	_iframe_left = 0.8
+	stats.revive()
+	global_position = Vector3(0.0, 0.35, 8.0)
+	velocity = Vector3.ZERO
+	set_physics_process(true)
+	var level := get_tree().get_first_node_in_group("piazza_level")
+	if level != null and level.has_method("reset_encounters"):
+		level.call("reset_encounters")
+	var hud := get_tree().get_first_node_in_group("hud")
+	if hud != null and hud.has_method("clear_death"):
+		hud.call("clear_death")
+
+
+func _on_melee_hit(_amount: float, target: Hurtbox) -> void:
+	if target == null:
+		return
+	CombatJuice.shake(0.16)
+	Sfx.play(&"impact")
+	if Satchel.has_rune(&"siphon_strike"):
+		stats.restore_mana(6.0)
+		CombatJuice.spark(target.global_position)
+	if Satchel.buff_left(&"ember_oil") > 0.0:
+		var victim := target.stats
+		if victim != null:
+			var burn := victim.get_node_or_null("Burn") as BurnStatus
+			if burn == null:
+				burn = BurnStatus.new()
+				burn.name = "Burn"
+				victim.add_child(burn)
+			burn.setup(victim, 4.5, 2.0)
+			CombatJuice.ember(target.global_position)
+
+
+func _tick_buffs() -> void:
+	stats.bonus_health_regen = 0.0
+	stats.bonus_mana_regen = 0.0
+	if Satchel.buff_left(&"regen") > 0.0:
+		stats.bonus_health_regen += 6.0 * Satchel.buff_potency(&"regen")
+	if Satchel.buff_left(&"aether") > 0.0:
+		stats.bonus_mana_regen += 10.0 * Satchel.buff_potency(&"aether")
+	if FactionManager.has_perk(&"city_watch") and _in_piazza():
+		stats.bonus_health_regen += 3.5
+		stats.bonus_mana_regen += 4.0
+
+
+func _in_piazza() -> bool:
+	return absf(global_position.x) < 18.0 and global_position.z < 17.0 and global_position.z > -16.0
+
+
+func is_invulnerable() -> bool:
+	return _iframe_left > 0.0

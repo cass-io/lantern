@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Quest" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Obj_heard"]
+script = ExtResource("2_obj")
+id = &"heard"
+text = "Read the kiln notice in the Masons' yard."
+
+[sub_resource type="Resource" id="Obj_canal"]
+script = ExtResource("2_obj")
+id = &"canal"
+text = "Search the canal lockbox on the canal walk."
+
+[sub_resource type="Resource" id="Obj_stash"]
+script = ExtResource("2_obj")
+id = &"stash"
+text = "Search the back-square stash."
+
+[sub_resource type="Resource" id="Obj_decide"]
+script = ExtResource("2_obj")
+id = &"decide"
+text = "Return to the kiln: restore the tithe, sell the catalyst, or surrender it."
+
+[resource]
+script = ExtResource("1_quest")
+id = &"kiln_tithe"
+title = "The Kiln Tithe"
+summary = "The Masons' kiln tithe vanished across the district. Recover the pieces, then decide who keeps the ash."
+giver = "Kiln Notice"
+faction_id = &"masons"
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_heard"), SubResource("Obj_canal"), SubResource("Obj_stash"), SubResource("Obj_decide")])
+outcome_summaries = {
+"restored": "Restored to the Masons. The yard kiln burns warm gold again.",
+"catalyzed": "Sold to the Veil. Violet residue, and the canal lock stays stained.",
+"surrendered": "Surrendered to the Watch. A seal on the kiln, and a blue lantern in the back square."
+}
