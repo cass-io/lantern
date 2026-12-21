@@ -38,7 +38,23 @@ func launch(origin: Vector3, direction: Vector3, damage: float, speed: float, ma
 	_max_range = max_range if max_range > 0.0 else 20.0
 	_attacker = attacker
 	_hit_mask = hit_mask if hit_mask >= 0 else (PhysicsLayers.WORLD | PhysicsLayers.ENEMY_HURT)
+	collision_mask = _hit_mask
 	_face(_direction)
+
+
+func tint(color: Color) -> void:
+	var mesh := get_node_or_null("Mesh") as MeshInstance3D
+	if mesh != null:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = color
+		material.emission_enabled = true
+		material.emission = color
+		material.emission_energy_multiplier = 3.2
+		material.roughness = 0.14
+		mesh.material_override = material
+	var light := get_node_or_null("Light") as OmniLight3D
+	if light != null:
+		light.light_color = color
 
 
 func _physics_process(delta: float) -> void:

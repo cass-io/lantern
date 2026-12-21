@@ -30,10 +30,15 @@ collision_layer = 4
 collision_mask = 3
 floor_snap_length = 0.3
 script = ExtResource("1_enemy")
+role = 0
+archetype = &"bruiser"
 faction_id = &"veil_guild"
 standing_loss_on_defeat = -15.0
 rival_gain_on_defeat = 5.0
 attack_range = 1.5
+aggro_range = 8.0
+leash_range = 16.0
+home_leash_range = 13.5
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.725, 0)

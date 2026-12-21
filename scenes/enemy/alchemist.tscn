@@ -1,0 +1,122 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy/enemy.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="3_hurt"]
+[ext_resource type="Script" path="res://scripts/components/stats_component.gd" id="4_stats"]
+[ext_resource type="Script" path="res://scripts/components/hit_flash.gd" id="6_flash"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/characters/Ranger.glb" id="10_ranger"]
+[ext_resource type="Script" path="res://scripts/animation/humanoid_animator.gd" id="11_anim"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/animations/Rig_Medium_General.glb" id="12_gen"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/animations/Rig_Medium_MovementBasic.glb" id="13_move"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/animations/Rig_Medium_CombatRanged.glb" id="14_ranged"]
+[ext_resource type="Shader" path="res://assets/materials/clay_body.gdshader" id="15_clay"]
+[ext_resource type="Material" path="res://assets/materials/crystal.tres" id="16_core"]
+[ext_resource type="Script" path="res://scripts/combat/ranged_attack.gd" id="17_ranged"]
+[ext_resource type="PackedScene" path="res://scenes/combat/hostile_bolt.tscn" id="18_bolt"]
+[ext_resource type="Script" path="res://scripts/enemy/health_bar_3d.gd" id="19_bar"]
+[ext_resource type="Material" path="res://assets/materials/wood_pbr.tres" id="20_wood"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_staff"]
+top_radius = 0.035
+bottom_radius = 0.045
+height = 1.35
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_body"]
+radius = 0.34
+height = 1.42
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_hurt"]
+radius = 0.46
+height = 1.68
+
+[node name="Alchemist" type="CharacterBody3D" groups=["enemy"]]
+collision_layer = 4
+collision_mask = 3
+floor_snap_length = 0.3
+script = ExtResource("1_enemy")
+role = 1
+archetype = &"alchemist"
+move_speed = 2.8
+aggro_range = 11.0
+leash_range = 16.0
+home_leash_range = 12.0
+attack_range = 13.0
+preferred_range = 9.5
+retreat_range = 4.6
+stagger_time = 0.3
+faction_id = &"veil_guild"
+standing_loss_on_defeat = -8.0
+rival_gain_on_defeat = 3.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.71, 0)
+shape = SubResource("CapsuleShape_body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("10_ranger")]
+transform = Transform3D(-0.7, 0, 0, 0, 0.7, 0, 0, 0, -0.7, 0, 0, 0)
+
+[node name="Animator" type="Node" parent="Visual"]
+script = ExtResource("11_anim")
+model_path = NodePath("../Model")
+animation_scenes = Array[PackedScene]([ExtResource("12_gen"), ExtResource("13_move"), ExtResource("14_ranged")])
+attack_clip = "Ranged_Magic_Shoot"
+cast_clip = "Ranged_Magic_Shoot"
+death_clip = "Death_A"
+run_speed = 4.8
+show_crystal = true
+crystal_material = ExtResource("16_core")
+crystal_offset = Vector3(0, 0.1, -0.22)
+crystal_radius = 0.16
+clay_shader = ExtResource("15_clay")
+clay_dark = Color(0.12, 0.32, 0.34, 1)
+clay_light = Color(0.38, 0.72, 0.68, 1)
+
+[node name="Staff" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.85, -0.12)
+mesh = SubResource("CylinderMesh_staff")
+material_override = ExtResource("20_wood")
+
+[node name="Muzzle" type="Marker3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.22, -0.55)
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("stats")]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+monitorable = true
+script = ExtResource("3_hurt")
+stats = NodePath("../Stats")
+knockback_strength = 5.2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+shape = SubResource("CapsuleShape_hurt")
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("4_stats")
+max_health = 48.0
+max_mana = 0.0
+mana_regen_per_second = 0.0
+
+[node name="Ranged" type="Node" parent="." node_paths=PackedStringArray("attacker", "muzzle")]
+script = ExtResource("17_ranged")
+attacker = NodePath("..")
+muzzle = NodePath("../Visual/Muzzle")
+projectile_scene = ExtResource("18_bolt")
+damage = 11.0
+speed = 13.5
+max_range = 18.0
+cooldown = 1.7
+windup = 0.7
+recover = 0.3
+
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("6_flash")
+target = NodePath("../Visual")
+
+[node name="HealthBar" type="Node3D" parent="." node_paths=PackedStringArray("stats")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+script = ExtResource("19_bar")
+stats = NodePath("../Stats")

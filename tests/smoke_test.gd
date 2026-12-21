@@ -120,6 +120,7 @@ func _run() -> void:
 	await _check_combat_input(level, player, enemy, enemy_stats, melee, forward)
 	await _check_imbuements(level, player, enemy, enemy_stats, melee, forward)
 	await _check_gig(level, player, enemy, enemy_stats, melee)
+	await _check_district_and_archetypes(level, player)
 
 	var loss: float = enemy.standing_loss_on_defeat
 	var gain: float = enemy.rival_gain_on_defeat
@@ -458,6 +459,126 @@ func _check_gig(level: Node, player: CharacterBody3D, enemy: CharacterBody3D, en
 	_check(is_equal_approx(FactionManager.get_reputation(&"masons"), 0.0), "Standings should be clear again before the defeat check.")
 	_check(is_equal_approx(FactionManager.get_reputation(&"city_watch"), 0.0), "The Watch should be neutral again before the defeat check.")
 	_check(is_equal_approx(FactionManager.get_reputation(&"veil_guild"), 0.0), "The Veil should be neutral again before the defeat check.")
+
+
+## New district pockets, the three extra archetypes, and leash so fights stay
+## out of the piazza dialogue square.
+func _check_district_and_archetypes(level: Node, player: CharacterBody3D) -> void:
+	_check(level.get_node_or_null("District/MasonsYard") != null, "The Masons' yard should be connected west of the piazza.")
+	_check(level.get_node_or_null("District/CanalWalk") != null, "The canal walk should be connected east of the piazza.")
+	_check(level.get_node_or_null("District/BackSquare") != null, "The back square should be connected south of the piazza.")
+	_check(level.get_node_or_null("District/WestStreet") != null, "A west street should join the piazza to the yard.")
+	_check(level.get_node_or_null("District/EastStreet") != null, "An east street should join the piazza to the canal.")
+	_check(level.get_node_or_null("District/SouthStreet") != null, "A south street should join the piazza to the underpass.")
+	_check(get_tree().get_nodes_in_group("npc").size() == 3, "District expansion should leave the three piazza contacts in place.")
+	_check(get_tree().get_nodes_in_group("enemy_alchemist").size() >= 1, "An alchemist caster should be in the district.")
+	_check(get_tree().get_nodes_in_group("enemy_enforcer").size() >= 1, "A kiln warden enforcer should be in the district.")
+	_check(get_tree().get_nodes_in_group("enemy_skirmisher").size() >= 2, "A skirmisher pair should hold the back square.")
+
+	player.global_position = Vector3(-22.0, 0.45, 4.5)
+	player.velocity = Vector3.ZERO
+	for _i in 8:
+		await get_tree().physics_frame
+	_check(player.global_position.y > -0.2, "The west street should stay walkable.")
+	player.global_position = Vector3(22.0, 0.45, 3.0)
+	for _i in 8:
+		await get_tree().physics_frame
+	_check(player.global_position.y > -0.2, "The east street should stay walkable.")
+	player.global_position = Vector3(0.0, 0.45, 21.0)
+	for _i in 8:
+		await get_tree().physics_frame
+	_check(player.global_position.y > -0.2, "The south underpass should stay walkable.")
+
+	var warden := level.get_node("Encounters/KilnWarden") as CharacterBody3D
+	var caster := level.get_node("Encounters/CanalAlchemist") as CharacterBody3D
+	var flanker := level.get_node("Encounters/SkirmisherA") as CharacterBody3D
+
+	# Pull the canal caster toward the piazza, then confirm the home leash
+	# walks it back instead of letting it idle in the dialogue square.
+	var home: Vector3 = caster.home_position()
+	# East opening is a clear lane; the stall and crates sit farther west.
+	caster.global_position = Vector3(16.0, 0.4, 3.0)
+	caster.set_physics_process(true)
+	player.global_position = Vector3(0.0, 0.4, 8.0)
+	player.velocity = Vector3.ZERO
+	var start_home := Vector3(16.0 - home.x, 0.0, 3.0 - home.z).length()
+	for _i in 180:
+		await get_tree().physics_frame
+	_check(is_instance_valid(caster), "The canal caster should still exist during the leash check.")
+	if is_instance_valid(caster):
+		var home_flat := Vector3(caster.global_position.x - home.x, 0.0, caster.global_position.z - home.z)
+		_check(caster.is_leashing() or home_flat.length() < start_home - 1.0, "A leashed caster should return toward its canal post, not the piazza.")
+		_check(caster.global_position.x > 17.5, "The canal caster should walk back out of the piazza.")
+
+	if is_instance_valid(caster):
+		caster.global_position = home
+		caster.velocity = Vector3.ZERO
+	await _check_archetype_fight(level, player, warden, false)
+	await _check_archetype_fight(level, player, caster, true)
+	await _check_archetype_fight(level, player, flanker, false)
+
+	FactionManager.reset_reputation()
+	QuestManager.reset()
+
+
+func _check_archetype_fight(level: Node, player: CharacterBody3D, enemy: CharacterBody3D, ranged: bool) -> void:
+	_check(enemy != null, "Expected district enemy is missing.")
+	if enemy == null:
+		return
+	var stats := enemy.get_node("Stats") as StatsComponent
+	var bar := enemy.get_node_or_null("HealthBar") as HealthBar3D
+	_check(bar != null, "%s should carry a health bar." % enemy.name)
+	enemy.set_physics_process(false)
+	enemy.velocity = Vector3.ZERO
+	var stand := enemy.global_position
+	player.global_position = stand + Vector3(0.0, 0.15, 2.4)
+	player.velocity = Vector3.ZERO
+	var before := stats.current_health
+	stats.take_damage(9.0)
+	await get_tree().physics_frame
+	_check(stats.current_health < before, "%s should take damage." % enemy.name)
+	_check(bar != null and bar.visible, "%s health bar should show after a hit." % enemy.name)
+
+	var player_stats := player.get_node("Stats") as StatsComponent
+	player_stats.heal(1000.0)
+	if ranged:
+		var shot := enemy.get_node("Ranged") as RangedAttack
+		_check(shot != null and shot.try_attack(), "%s should be able to fire." % enemy.name)
+		var saw_bolt := false
+		for _i in 80:
+			await get_tree().physics_frame
+			if _scene_has_projectile():
+				saw_bolt = true
+			if saw_bolt or player_stats.current_health < player_stats.max_health - 0.5:
+				break
+		_check(saw_bolt or player_stats.current_health < player_stats.max_health - 0.5, "%s should launch a projectile or hit the player." % enemy.name)
+	else:
+		var melee := enemy.get_node("Melee") as MeleeAttack
+		player.global_position = enemy.global_position + Vector3(0.0, 0.15, 1.2)
+		enemy.get_node("Visual").rotation.y = Facing.yaw_toward(player.global_position - enemy.global_position)
+		for _i in 4:
+			await get_tree().physics_frame
+		_check(melee.try_attack(), "%s should be able to swing." % enemy.name)
+		var windup_frames := 70 if enemy.get("role") == 2 else 28
+		for _i in windup_frames:
+			await get_tree().physics_frame
+		_check(player_stats.current_health < player_stats.max_health - 0.5, "%s should damage the player." % enemy.name)
+
+	stats.take_damage(1000.0)
+	await get_tree().physics_frame
+	_check(stats.is_dead(), "%s should die when health is gone." % enemy.name)
+	for _i in 4:
+		await get_tree().physics_frame
+
+
+func _scene_has_projectile() -> bool:
+	var host := get_tree().current_scene
+	if host == null:
+		host = get_tree().root
+	for node in host.find_children("*", "Area3D", true):
+		if node is Projectile:
+			return true
+	return false
 
 
 func _talk_and_expect(player: CharacterBody3D, interactor: Interactor, npc: Node3D, fragment: String) -> void:

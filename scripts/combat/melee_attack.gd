@@ -28,6 +28,9 @@ signal attack_finished
 @export var rest_angle_degrees: float = -25.0
 @export var swing_angle_degrees: float = 80.0
 @export var swing_color: Color = Color(0.95, 0.92, 0.82, 0.62)
+@export var arc_inner: float = 0.08
+@export var arc_outer: float = 0.92
+@export var arc_sweep_degrees: float = 110.0
 
 var _busy := false
 var _cooldown_left := 0.0
@@ -135,10 +138,10 @@ func _build_swing_arc() -> void:
 	if hitbox == null:
 		return
 	var mesh := ImmediateMesh.new()
-	var inner := 0.08
-	var outer := 0.92
+	var inner := arc_inner
+	var outer := arc_outer
 	var segments := 8
-	var sweep := deg_to_rad(110.0)
+	var sweep := deg_to_rad(arc_sweep_degrees)
 	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in segments:
 		var a0 := -sweep * 0.5 + sweep * (float(i) / float(segments))
