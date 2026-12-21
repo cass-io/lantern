@@ -1,10 +1,13 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/water_flow.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/generated/water_normal.png" id="2_n"]
 
 [resource]
-transparency = 1
-albedo_color = Color(0.18, 0.42, 0.52, 0.78)
-roughness = 0.06
-metallic = 0.12
-emission_enabled = true
-emission = Color(0.08, 0.22, 0.28, 1)
-emission_energy_multiplier = 0.35
+shader = ExtResource("1_shader")
+shader_parameter/ripple = ExtResource("2_n")
+shader_parameter/deep_color = Color(0.06, 0.3, 0.32, 0.94)
+shader_parameter/shallow_color = Color(0.14, 0.48, 0.44, 0.86)
+shader_parameter/foam_color = Color(0.8, 0.84, 0.78, 1)
+shader_parameter/flow_speed = 0.03
+shader_parameter/foam_amount = 0.28

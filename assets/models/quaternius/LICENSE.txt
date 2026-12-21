@@ -1,0 +1,6 @@
+Quaternius models used in Lantern
+Ultimate Nature Pack: https://quaternius.com/packs/ultimatenature.html
+Medieval Village Pack: https://quaternius.com/packs/medievalvillage.html
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+Files copied from the CC0 GitHub mirror trebeljahr/quaternius-showcase, which redistributes the original Quaternius packs.

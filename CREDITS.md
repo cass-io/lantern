@@ -26,17 +26,43 @@ GLB pieces and `Textures/colormap.png` are under `assets/models/kenney/fantasy-t
 | Asset | Author | Source | License |
 | --- | --- | --- | --- |
 | PavingStones151 (1K) | ambientCG | https://ambientcg.com/view?id=PavingStones151 | CC0 1.0 |
+| PavingStones070 (1K) | ambientCG | https://ambientcg.com/view?id=PavingStones070 | CC0 1.0 |
 | Plaster001 (1K) | ambientCG | https://ambientcg.com/view?id=Plaster001 | CC0 1.0 |
+| Plaster007 (1K) | ambientCG | https://ambientcg.com/view?id=Plaster007 | CC0 1.0 |
 | Planks009 (1K) | ambientCG | https://ambientcg.com/view?id=Planks009 | CC0 1.0 |
+| Planks012 (1K) | ambientCG | https://ambientcg.com/view?id=Planks012 | CC0 1.0 |
+| Bark014 (1K) | ambientCG | https://ambientcg.com/view?id=Bark014 | CC0 1.0 |
+| Ground037 (1K) | ambientCG | https://ambientcg.com/view?id=Ground037 | CC0 1.0 |
+| Ground054 (1K) | ambientCG | https://ambientcg.com/view?id=Ground054 | CC0 1.0 |
+| Grass004 (1K) | ambientCG | https://ambientcg.com/view?id=Grass004 | CC0 1.0 |
+| Moss001 (1K) | ambientCG | https://ambientcg.com/view?id=Moss001 | CC0 1.0 |
+| Rock030 (1K) | ambientCG | https://ambientcg.com/view?id=Rock030 | CC0 1.0 |
+| Wood036 (1K) | ambientCG | https://ambientcg.com/view?id=Wood036 | CC0 1.0 |
+| Wood049 (1K) | ambientCG | https://ambientcg.com/view?id=Wood049 | CC0 1.0 |
+| Travertine009 (1K) | ambientCG | https://ambientcg.com/view?id=Travertine009 | CC0 1.0 |
+| Bricks066 (1K) | ambientCG | https://ambientcg.com/view?id=Bricks066 | CC0 1.0 |
+| RoofingTiles006 (1K) | ambientCG | https://ambientcg.com/view?id=RoofingTiles006 | CC0 1.0 |
 | Kloofendal 48d Partly Cloudy (Pure Sky), 2K HDR | Greg Zaal (original capture), Jarod Guest (sky edit), via Poly Haven | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0 1.0 |
 
-Textures are under `assets/textures/ambientcg/`. The sky is `assets/textures/polyhaven/kloofendal_48d_partly_cloudy_puresky_2k.hdr`.
+Textures are under `assets/textures/ambientcg/`. The sky is `assets/textures/polyhaven/kloofendal_48d_partly_cloudy_puresky_2k.hdr`. Water ripples and the generated needle/grass cards in `assets/textures/generated/` are original to this project.
+
+## Nature, castle, and village kits
+
+| Asset | Author | Source | License |
+| --- | --- | --- | --- |
+| Nature Kit 2.1 | Kenney | https://kenney.nl/assets/nature-kit | CC0 1.0 |
+| Castle Kit 2.0 | Kenney | https://kenney.nl/assets/castle-kit | CC0 1.0 |
+| Survival Kit 2.0 | Kenney | https://kenney.nl/assets/survival-kit | CC0 1.0 |
+| Ultimate Nature Pack (pines, moss rocks, logs, stumps, grass, plants) | Quaternius | https://quaternius.com/packs/ultimatenature.html | CC0 1.0 |
+| Medieval Village Pack (barrels, crates, market stands, sawmill, benches) | Quaternius | https://quaternius.com/packs/medievalvillage.html | CC0 1.0 |
+
+Kenney files live under `assets/models/kenney/nature/`, `assets/models/kenney/castle/`, and `assets/models/kenney/survival/`. Quaternius files live under `assets/models/quaternius/`. The Quaternius GLBs were copied from the CC0 redistribution at https://github.com/trebeljahr/quaternius-showcase, which preserves the original packs.
 
 ## What is not a third-party model
 
 The mana bolt, the HUD, the collision shapes, and the glowing crystals (street lamps and the homunculus core) are still made in Godot. Gameplay does not read the meshes. Capsules and the door's moving body are what the physics server uses.
 
-The open-world terrain, redwood trunks and layered canopies, Amberpine Lodge, the sawmill yard, the Heartwood Shrine, the ridge deck, woodland particles, and the procedural breeze, brook, and folk tones are also built in Godot. Kenney rocks, the watermill, banners, carts, and planks already credited above dress the mill and the lodge. No new third-party files were added for the woodland.
+The open-world terrain shader, sculpted redwood trunks and drooping boughs, river ribbons, standing stones, lodge log walls, woodland particles, and the procedural breeze, brook, and folk tones are built in Godot. Kenney Nature/Castle/Survival kits and Quaternius nature and village models dress the forest floor, bridges, gates, lodge, mill, and city yards.
 
 ## Not found under a clear license
 

@@ -19,9 +19,9 @@ func _ready() -> void:
 	if _world_env != null and _world_env.environment != null:
 		_world_env.environment = _world_env.environment.duplicate()
 		_world_env.environment.fog_enabled = true
-		_world_env.environment.fog_light_color = Color(0.78, 0.72, 0.58)
-		_world_env.environment.fog_density = 0.0012
-		_fog_base = 0.0012
+		_world_env.environment.fog_light_color = Color(0.78, 0.84, 0.72)
+		_world_env.environment.fog_density = 0.0016
+		_fog_base = 0.0016
 	_build_motes()
 	Sfx.set_woodland_mix(0.0)
 
@@ -44,17 +44,18 @@ func _process(delta: float) -> void:
 
 func _apply() -> void:
 	if _sun != null:
-		_sun.light_color = Color(1.0, 0.93, 0.78).lerp(Color(1.0, 0.78, 0.42), _blend)
-		_sun.light_energy = lerpf(1.35, 1.55, _blend)
-		_sun.rotation_degrees = Vector3(lerpf(-50.0, -28.0, _blend), lerpf(35.0, 48.0, _blend), 0.0)
+		_sun.light_color = Color(1.0, 0.86, 0.66).lerp(Color(1.0, 0.8, 0.55), _blend)
+		_sun.light_energy = lerpf(1.12, 1.22, _blend)
+		# Stay high enough to light trunks and boughs. A horizon sun turned the stand into silhouettes.
+		_sun.rotation_degrees = Vector3(lerpf(-50.0, -44.0, _blend), lerpf(-32.0, -50.0, _blend), 0.0)
 	if _world_env == null or _world_env.environment == null:
 		return
 	var env := _world_env.environment
-	env.fog_density = lerpf(_fog_base, 0.012, _blend)
-	env.fog_light_color = Color(0.78, 0.72, 0.58).lerp(Color(0.92, 0.7, 0.38), _blend)
-	env.ambient_light_energy = lerpf(0.62, 0.78, _blend)
-	env.tonemap_exposure = lerpf(1.0, 1.08, _blend)
-	env.glow_intensity = lerpf(0.55, 0.72, _blend)
+	env.fog_density = lerpf(_fog_base, 0.0042, _blend)
+	env.fog_light_color = Color(0.78, 0.84, 0.72).lerp(Color(0.86, 0.78, 0.55), _blend)
+	env.ambient_light_energy = lerpf(0.78, 0.9, _blend)
+	env.tonemap_exposure = lerpf(0.84, 0.88, _blend)
+	env.glow_intensity = lerpf(0.32, 0.4, _blend)
 
 
 func _build_motes() -> void:

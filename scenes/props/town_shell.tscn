@@ -1,4 +1,6 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/visual/kit_tint.gd" id="0_tint"]
 
 [ext_resource type="PackedScene" path="res://assets/models/kenney/fantasy-town/wall.glb" id="1_wall"]
 [ext_resource type="PackedScene" path="res://assets/models/kenney/fantasy-town/wall-window-glass.glb" id="2_wall_window_glass"]
@@ -18,6 +20,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/kenney/fantasy-town/planks.glb" id="16_planks"]
 
 [node name="TownShell" type="Node3D"]
+script = ExtResource("0_tint")
+tint = Color(0.78, 0.7, 0.58, 1)
 
 [node name="Front_0_0" parent="." instance=ExtResource("1_wall")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -17.5, 0, -12.2)
