@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://scripts/level/test_level.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/props/box_prop.tscn" id="2_box"]
@@ -23,6 +23,10 @@
 [ext_resource type="PackedScene" path="res://scenes/npc/veil_informant.tscn" id="21_veil"]
 [ext_resource type="PackedScene" path="res://scenes/npc/watch_officer.tscn" id="22_watch"]
 [ext_resource type="PackedScene" path="res://scenes/props/conduit.tscn" id="23_conduit"]
+[ext_resource type="Script" path="res://scripts/level/district.gd" id="24_district"]
+[ext_resource type="PackedScene" path="res://scenes/enemy/alchemist.tscn" id="25_alchemist"]
+[ext_resource type="PackedScene" path="res://scenes/enemy/enforcer.tscn" id="26_enforcer"]
+[ext_resource type="PackedScene" path="res://scenes/enemy/skirmisher.tscn" id="27_skirmisher"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_sky"]
 panorama = ExtResource("18_sky")
@@ -59,7 +63,7 @@ light_color = Color(1, 0.93, 0.78, 1)
 light_energy = 1.35
 shadow_enabled = true
 directional_shadow_mode = 1
-directional_shadow_max_distance = 48.0
+directional_shadow_max_distance = 96.0
 directional_shadow_blend_splits = true
 shadow_bias = 0.04
 shadow_normal_bias = 1.4
@@ -109,21 +113,39 @@ size = Vector3(8.6, 0.28, 4.6)
 box_material = ExtResource("17_clay")
 show_mesh = false
 
-[node name="WallSouth" parent="Props" instance=ExtResource("2_box")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 17)
-size = Vector3(36.6, 2.4, 0.6)
+[node name="WallSouthWest" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.65, 0, 17)
+size = Vector3(13.3, 2.4, 0.6)
 box_material = ExtResource("15_dark")
 show_mesh = false
 
-[node name="WallEast" parent="Props" instance=ExtResource("2_box")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 2.5)
-size = Vector3(0.6, 2.4, 29)
+[node name="WallSouthEast" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.65, 0, 17)
+size = Vector3(13.3, 2.4, 0.6)
 box_material = ExtResource("15_dark")
 show_mesh = false
 
-[node name="WallWest" parent="Props" instance=ExtResource("2_box")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 2.5)
-size = Vector3(0.6, 2.4, 29)
+[node name="WallEastNorth" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -6.25)
+size = Vector3(0.6, 2.4, 11.5)
+box_material = ExtResource("15_dark")
+show_mesh = false
+
+[node name="WallEastSouth" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 12.25)
+size = Vector3(0.6, 2.4, 9.5)
+box_material = ExtResource("15_dark")
+show_mesh = false
+
+[node name="WallWestNorth" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -5.75)
+size = Vector3(0.6, 2.4, 12.5)
+box_material = ExtResource("15_dark")
+show_mesh = false
+
+[node name="WallWestSouth" parent="Props" instance=ExtResource("2_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 12.75)
+size = Vector3(0.6, 2.4, 8.5)
 box_material = ExtResource("15_dark")
 show_mesh = false
 
@@ -238,6 +260,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 8)
 
 [node name="Homunculus" parent="." instance=ExtResource("10_enemy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0.3, -3.5)
+
+[node name="District" type="Node3D" parent="."]
+script = ExtResource("24_district")
+
+[node name="Encounters" type="Node3D" parent="."]
+
+[node name="KilnWarden" parent="Encounters" instance=ExtResource("26_enforcer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 0.3, 4)
+
+[node name="YardAlchemist" parent="Encounters" instance=ExtResource("25_alchemist")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.2, 1.9, -4.0)
+
+[node name="CanalAlchemist" parent="Encounters" instance=ExtResource("25_alchemist")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.6, 2.7, -3.5)
+
+[node name="SkirmisherA" parent="Encounters" instance=ExtResource("27_skirmisher")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0.3, 33.5)
+strafe_sign = 1.0
+
+[node name="SkirmisherB" parent="Encounters" instance=ExtResource("27_skirmisher")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.3, 36.2)
+strafe_sign = -1.0
 
 [node name="NPCs" type="Node3D" parent="."]
 

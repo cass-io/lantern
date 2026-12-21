@@ -91,6 +91,11 @@ func _physics_process(delta: float) -> void:
 		_cast_left = 0.0
 		_current = ""
 		return
+	var ranged := _body.get_node_or_null("Ranged")
+	if ranged != null and ranged.has_method("is_attacking") and ranged.is_attacking():
+		_cast_left = 0.0
+		_current = ""
+		return
 	if _cast_left > 0.0:
 		_cast_left = maxf(0.0, _cast_left - delta)
 		return
@@ -127,13 +132,20 @@ func _on_cast(_spell: Spell) -> void:
 
 
 func _bind_melee() -> void:
-	var melee := _body.get_node_or_null("Melee") as MeleeAttack
-	if melee == null or _anim == null:
+	if _anim == null:
 		return
-	melee.animation_player_path = _body.get_path_to(_anim)
-	var full := _full(attack_clip)
-	if full != "":
-		melee.swing_animation = StringName(full)
+	var melee := _body.get_node_or_null("Melee") as MeleeAttack
+	if melee != null:
+		melee.animation_player_path = _body.get_path_to(_anim)
+		var full := _full(attack_clip)
+		if full != "":
+			melee.swing_animation = StringName(full)
+	var ranged := _body.get_node_or_null("Ranged") as RangedAttack
+	if ranged != null:
+		ranged.animation_player_path = _body.get_path_to(_anim)
+		var cast_full := _full(cast_clip if cast_clip != "" else attack_clip)
+		if cast_full != "":
+			ranged.cast_animation = StringName(cast_full)
 
 
 func _play(short_name: String, blend: float) -> void:

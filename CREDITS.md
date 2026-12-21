@@ -2,7 +2,7 @@
 
 Every model, texture, and sky in this repository was downloaded from the creator's own page. All of them are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), so they can be redistributed in this public repository. Nothing here is ripped, scraped, or under an unclear license.
 
-The piazza keeps one stylized low-poly look. KayKit characters and Kenney town pieces share that language. ambientCG textures cover the large surfaces those kits do not texture themselves (paving, interior plaster, wood crates and the door). The homunculus is the KayKit rogue with a clay shader and a violet crystal; that recolor is ours.
+The piazza and the streets around it keep one stylized low-poly look. KayKit characters and Kenney town pieces share that language. ambientCG textures cover the large surfaces those kits do not texture themselves (paving, interior plaster, wood crates and the door). The homunculus is the KayKit rogue with a clay shader and a violet crystal; that recolor is ours. The alchemist, kiln warden, and skirmishers reuse the same KayKit bodies with different clay colors, scale, and a few Godot-built pieces (staff, pauldrons, charge orb). No new third-party files were added for the district.
 
 ## Characters and animation
 
@@ -11,7 +11,7 @@ The piazza keeps one stylized low-poly look. KayKit characters and Kenney town p
 | KayKit Adventurers 2.0 (Ranger, Rogue, 1H sword) | Kay Lousberg | https://kaylousberg.itch.io/kaykit-adventurers | CC0 1.0 |
 | KayKit Character Animations 1.1 (Rig Medium: general, movement, melee, ranged) | Kay Lousberg | https://kaylousberg.itch.io/kaykit-character-animations | CC0 1.0 |
 
-Files live under `assets/models/kaykit/`. The player uses idle, walk, run, jump, a one-handed slice, and a magic shot. The homunculus uses idle, walk, an unarmed punch, and a death clip.
+Files live under `assets/models/kaykit/`. The player uses idle, walk, run, jump, a one-handed slice, and a magic shot. The homunculus and the kiln warden use idle, walk, an unarmed punch, and a death clip. The alchemist uses the ranged magic shot. The skirmishers use the same punch as the bruiser.
 
 ## Town kit
 
@@ -19,7 +19,7 @@ Files live under `assets/models/kaykit/`. The player uses idle, walk, run, jump,
 | --- | --- | --- | --- |
 | Fantasy Town Kit 2.0 | Kenney | https://kenney.nl/assets/fantasy-town-kit | CC0 1.0 |
 
-GLB pieces and `Textures/colormap.png` are under `assets/models/kenney/fantasy-town/`. Walls, the arched doorway, columns, the fountain, the lantern posts, trees, the stall, the cart, the bench, and the roofs come from this kit. The mana crystal on each lamp is still the project's own emissive mesh, so draining a lamp stays readable.
+GLB pieces and `Textures/colormap.png` are under `assets/models/kenney/fantasy-town/`. Walls, the arched doorway, columns, the fountain, the lantern posts, trees, the stall, the cart, the bench, the roofs, the stone stairs, the watermill, banners, hedges, and rocks come from this kit. The mana crystal on each lamp is still the project's own emissive mesh, so draining a lamp stays readable.
 
 ## Materials and sky
 

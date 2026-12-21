@@ -1,0 +1,127 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy/enemy.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="2_hitbox"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="3_hurt"]
+[ext_resource type="Script" path="res://scripts/components/stats_component.gd" id="4_stats"]
+[ext_resource type="Script" path="res://scripts/combat/melee_attack.gd" id="5_melee"]
+[ext_resource type="Script" path="res://scripts/components/hit_flash.gd" id="6_flash"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/characters/Rogue.glb" id="10_rogue"]
+[ext_resource type="Script" path="res://scripts/animation/humanoid_animator.gd" id="11_anim"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/animations/Rig_Medium_General.glb" id="12_gen"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/animations/Rig_Medium_MovementBasic.glb" id="13_move"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/animations/Rig_Medium_CombatMelee.glb" id="14_melee"]
+[ext_resource type="Shader" path="res://assets/materials/clay_body.gdshader" id="15_clay"]
+[ext_resource type="Material" path="res://assets/materials/homunculus_core.tres" id="16_core"]
+[ext_resource type="Script" path="res://scripts/enemy/health_bar_3d.gd" id="19_bar"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_body"]
+radius = 0.3
+height = 1.28
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_hurt"]
+radius = 0.4
+height = 1.5
+
+[sub_resource type="BoxShape3D" id="BoxShape_hit"]
+size = Vector3(0.85, 0.75, 0.9)
+
+[node name="Skirmisher" type="CharacterBody3D" groups=["enemy"]]
+collision_layer = 4
+collision_mask = 3
+floor_snap_length = 0.3
+script = ExtResource("1_enemy")
+role = 3
+archetype = &"skirmisher"
+move_speed = 5.1
+acceleration = 24.0
+rotation_speed = 14.0
+aggro_range = 9.0
+leash_range = 14.0
+home_leash_range = 11.5
+attack_range = 1.35
+stagger_time = 0.22
+faction_id = &"veil_guild"
+standing_loss_on_defeat = -6.0
+rival_gain_on_defeat = 2.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0)
+shape = SubResource("CapsuleShape_body")
+
+[node name="Visual" type="Node3D" parent="."]
+transform = Transform3D(0.86, 0, 0, 0, 0.86, 0, 0, 0, 0.86, 0, 0, 0)
+
+[node name="Model" parent="Visual" instance=ExtResource("10_rogue")]
+transform = Transform3D(-0.7, 0, 0, 0, 0.7, 0, 0, 0, -0.7, 0, 0, 0)
+
+[node name="Animator" type="Node" parent="Visual"]
+script = ExtResource("11_anim")
+model_path = NodePath("../Model")
+animation_scenes = Array[PackedScene]([ExtResource("12_gen"), ExtResource("13_move"), ExtResource("14_melee")])
+attack_clip = "Melee_Unarmed_Attack_Punch_A"
+cast_clip = ""
+death_clip = "Death_A"
+run_speed = 4.4
+show_crystal = true
+crystal_material = ExtResource("16_core")
+crystal_offset = Vector3(0, 0.08, -0.22)
+crystal_radius = 0.11
+clay_shader = ExtResource("15_clay")
+clay_dark = Color(0.42, 0.14, 0.12, 1)
+clay_light = Color(0.86, 0.42, 0.28, 1)
+
+[node name="WeaponPivot" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.82, -0.04)
+
+[node name="Hitbox" type="Area3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -0.72)
+collision_layer = 0
+collision_mask = 8
+monitoring = false
+monitorable = false
+script = ExtResource("2_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visual/Hitbox"]
+shape = SubResource("BoxShape_hit")
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("stats")]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+monitorable = true
+script = ExtResource("3_hurt")
+stats = NodePath("../Stats")
+knockback_strength = 5.6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("CapsuleShape_hurt")
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("4_stats")
+max_health = 38.0
+max_mana = 0.0
+mana_regen_per_second = 0.0
+
+[node name="Melee" type="Node" parent="." node_paths=PackedStringArray("attacker", "hitbox", "weapon_pivot")]
+script = ExtResource("5_melee")
+attacker = NodePath("..")
+hitbox = NodePath("../Visual/Hitbox")
+weapon_pivot = NodePath("../Visual/WeaponPivot")
+damage = 9.0
+cooldown = 0.72
+windup = 0.16
+active_time = 0.12
+recover = 0.14
+swing_color = Color(0.95, 0.55, 0.32, 0.62)
+
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("6_flash")
+target = NodePath("../Visual")
+
+[node name="HealthBar" type="Node3D" parent="." node_paths=PackedStringArray("stats")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.82, 0)
+script = ExtResource("19_bar")
+stats = NodePath("../Stats")
+bar_width = 0.78

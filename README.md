@@ -1,10 +1,16 @@
 # Lantern Piazza
 
-A small, readable Godot 4 starter for a third-person action RPG. You get a character who can move, look, fight, cast one spell, and change a courtyard. The courtyard is dressed as a renaissance piazza: plaster, columns, a fountain, a door, and mana-crystal street lamps.
+A small, readable Godot 4 starter for a third-person action RPG. You get a character who can move, look, fight, cast one spell, and change a courtyard. The courtyard is dressed as a renaissance piazza: plaster, columns, a fountain, a door, and mana-crystal street lamps. Streets now open west, east, and south into a Masons' yard, a canal walk, and a shadowed back square.
 
 It is a foundation, not a finished game. The longer vision — guilds, jobs, enchantments, alchemy, a city that remembers you — is sketched in [GAME_DESIGN.md](GAME_DESIGN.md). The first gig is already in the square: a cracked mana conduit, three faction contacts, and a choice the piazza keeps.
 
 ![The piazza, with the ranger and the clay homunculus](docs/screenshot.png)
+
+![The Masons' yard, with the kiln warden](docs/masons_yard.png)
+
+![The canal walk, bridge, and aqueduct caster](docs/canal_walk.png)
+
+![The back square and its skirmisher pair](docs/back_square.png)
 
 ![Serla Vetch offers the gig](docs/dialogue.png)
 
@@ -32,7 +38,7 @@ From this folder, with the Godot binary on your `PATH`:
 godot --path .
 ```
 
-A headless check of movement, combat, mana, factions, dialogue, two gig endings, and interaction:
+A headless check of movement, combat, mana, factions, dialogue, two gig endings, interaction, the new district, and the extra enemy archetypes:
 
 ```bash
 godot --headless --path . --scene res://tests/smoke_test.tscn
@@ -77,6 +83,12 @@ Walk toward the fountain. The clay figure with a violet core is a homunculus of 
 
 The wooden door in the plaster wall opens with **E**. The two crystal lamps can be drained for mana or relit for a mana cost. The left side of the square has a ramp up to a small loggia.
 
+Leave the piazza through the west, east, or south openings. The fights stay in those pockets: each new enemy has an aggro range and a home leash, so a chase does not spill into the dialogue square.
+
+- **West, Masons' yard.** A raised dock, crates, and a kiln warden. The warden is slow, armored, and winds up a wide swing. Slide under it or burn it with Flame. A teal alchemist on the dock throws bolts you can catch on the Abjuration dome.
+- **East, canal walk.** Water, a bridge, and an aqueduct lane for a bhop. The alchemist on the aqueduct telegraphs with a growing charge orb, then fires. Close with Recall or a hop, or block the bolt.
+- **South, underpass and back square.** A colonnade, crates, and a pair of small red skirmishers. They circle and take turns jabbing.
+
 ### The Cracked Conduit
 
 West of the fountain, a cracked mana-crystal conduit is shaking the paving and feeding the homunculus. Three people already have a stake in it.
@@ -105,14 +117,14 @@ Falling off the world, or losing all health, reloads the piazza. Faction numbers
 scenes/
   levels/test_level.tscn    the piazza (main scene)
   player/player.tscn         body, camera, melee, spell, interaction
-  enemy/homunculus.tscn      the same fighter brain, different mesh and faction
+  enemy/                     homunculus bruiser, alchemist caster, kiln warden, skirmisher
   npc/                       Vetch, Quill, and Renn (KayKit bodies, idle clips)
   props/                     columns, fountain, arch, door, lamp, conduit, cypress, resizable box
   combat/projectile.tscn     the mana bolt
   ui/hud.tscn                health, mana, prompt, dialogue, journal
 scripts/
   player/                    movement, orbit camera, interactor
-  enemy/enemy.gd             idle / chase / attack
+  enemy/                     fighter brain, health bars; roles share leash and death
   animation/                 KayKit clips; melee plays the swing through its animation hook
   combat/                    hitbox, hurtbox, melee timing, Spell resource, projectile
   components/                Stats (health + mana) and the hit flash
