@@ -1,6 +1,6 @@
 # Lantern Piazza
 
-A small, readable Godot 4 starter for a third-person action RPG. You get a character who can move, look, fight, cast one spell, and change a courtyard. The courtyard is dressed as a renaissance piazza: plaster, columns, a fountain, a door, and mana-crystal street lamps. Streets now open west, east, and south into a Masons' yard, a canal walk, and a shadowed back square.
+A small, readable Godot 4 starter for a third-person action RPG. You get a character who can move, look, fight, cast one spell, and change a courtyard. The courtyard is dressed as a renaissance piazza: plaster, columns, a fountain, a door, and mana-crystal street lamps. Streets open west, east, and south into a Masons' yard, a canal walk, and a shadowed back square. Wide stone gates then open the walls onto rolling country and a redwood woodland north of the canal.
 
 It is a foundation, not a finished game. The longer vision — guilds, jobs, enchantments, alchemy, a city that remembers you — is sketched in [GAME_DESIGN.md](GAME_DESIGN.md). The first gig is already in the square: a cracked mana conduit, three faction contacts, and a choice the piazza keeps.
 
@@ -15,6 +15,14 @@ It is a foundation, not a finished game. The longer vision — guilds, jobs, enc
 ![Serla Vetch offers the gig](docs/dialogue.png)
 
 ![The conduit braced for the Masons: warm gold in the stone](docs/conduit_stabilized.png)
+
+![The north-east gate opening into the redwoods](docs/city_gate_redwoods.png)
+
+![Amberpine Lodge on the woodland trail](docs/amberpine_lodge.png)
+
+![The Heartwood Shrine clearing](docs/heartwood_shrine.png)
+
+![High Ridge overlook across the canopy toward Lantern](docs/high_ridge.png)
 
 The figures, buildings, and ground are freely licensed models and textures. Names, authors, source pages, and licenses are in [CREDITS.md](CREDITS.md). The look is stylized and low-poly: KayKit characters, Kenney's fantasy town kit, ambientCG surfaces where a kit has no texture of its own, and a Poly Haven sky.
 
@@ -38,7 +46,7 @@ From this folder, with the Godot binary on your `PATH`:
 godot --path .
 ```
 
-A headless check of movement, combat, mana, factions, dialogue, two gig endings, interaction, the district, alchemy, enchanting, the kiln tithe, and death respawn:
+A headless check of movement, combat, mana, factions, dialogue, gig endings, interaction, the district, alchemy, enchanting, the kiln tithe, the woodland claim, and death respawn:
 
 ```bash
 godot --headless --path . --scene res://tests/smoke_test.tscn
@@ -89,6 +97,8 @@ The wooden door in the plaster wall opens with **E**. The two crystal lamps can 
 
 Leave the piazza through the west, east, or south openings. The fights stay in those pockets: each new enemy has an aggro range and a home leash, so a chase does not spill into the dialogue square.
 
+The outer walls now have wide stone gates. Walk north from the canal, or out any gate, onto dirt trails, timber bridges, and the redwood woodland. A compass at the top of the screen names nearby landmarks. Amberpine Lodge, the Old Sawmill, the Heartwood Shrine, and High Ridge sit on those trails. Lodge and road stay quiet; golems, stalkers, and bramble casters keep to the clearings.
+
 - **West, Masons' yard.** A raised dock, crates, a kiln warden, and the Runeforge. The warden is slow, armored, and winds up a wide swing. Slide under it or burn it with Flame. A teal alchemist on the dock throws bolts you can catch on the Abjuration dome.
 - **East, canal walk.** Water, a bridge, canal moss, and an aqueduct lane for a bhop. The alchemist on the aqueduct telegraphs with a growing charge orb, then fires. Close with Recall or a hop, or block the bolt.
 - **South, underpass and back square.** A colonnade, crates, veil nectar, and a pair of small red skirmishers. They circle and take turns jabbing.
@@ -133,6 +143,18 @@ After the conduit is settled, the cold kiln in the Masons' yard offers a second 
 | Surrender it to the Watch | A seal on the kiln and a cooler light in the back square. | Watch +, Masons +, Veil − |
 
 The three contacts comment on whichever ending you pick, and on how the conduit was settled.
+
+### The Heartwood Claim
+
+North of the canal gate, Lira Thorn at Amberpine Lodge offers a third gig. Walk the sawmill, the river crossing, and the Heartwood Shrine, then return to the lodge board:
+
+| Ending | What the woodland does | Standings |
+| --- | --- | --- |
+| Harvest it for the Masons | Warm gold lanterns at the lodge, and the mill runs bright. | Masons +, Watch +, Veil − |
+| Bind the shrine for the Veil | Violet shrine light, and the lodge lanterns follow. | Veil +, Watch −, Masons − |
+| Ward the woods for the Watch | Cool light on the standing stones. The woods stay open. | Watch +, Masons +, Veil − |
+
+Heartwood resin and amber pine grow on the trails. They brew new flasks at the bench and bind Sylvan Stride and Heartwood Ward at the Runeforge.
 
 Falling off the world, or losing all health, returns you to the fountain with full health and mana and resets the fights. Quest progress, faction standings, reagents, flasks, and runes stay. A fresh launch of the piazza still starts clean.
 

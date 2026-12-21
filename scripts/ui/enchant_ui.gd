@@ -75,8 +75,8 @@ func _build() -> void:
 	panel.anchor_bottom = 0.5
 	panel.offset_left = -360.0
 	panel.offset_right = 360.0
-	panel.offset_top = -250.0
-	panel.offset_bottom = 250.0
+	panel.offset_top = -290.0
+	panel.offset_bottom = 290.0
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.09, 0.075, 0.06, 0.96)
 	style.border_color = Color(0.9, 0.74, 0.38, 0.75)

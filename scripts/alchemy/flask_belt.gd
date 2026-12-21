@@ -41,6 +41,31 @@ func _apply(id: StringName) -> void:
 			Satchel.set_buff(&"refractive", 7.0, potency)
 		"volatile_vial":
 			_blast(18.0 * potency)
+		"heartwood_draught":
+			if stats != null:
+				stats.heal(34.0 * potency)
+			Satchel.set_buff(&"regen", 6.0, potency)
+		"grove_balm":
+			if stats != null:
+				stats.heal(22.0 * potency)
+			Satchel.set_buff(&"barkskin", 6.0, potency)
+		"ember_resin", "kindling_oil":
+			Satchel.set_buff(&"ember_oil", 8.0, potency)
+		"amber_ward":
+			Satchel.set_buff(&"refractive", 7.0, potency)
+			Satchel.set_buff(&"barkskin", 5.0, potency)
+		"sap_surge":
+			if stats != null:
+				stats.restore_mana(30.0 * potency)
+			Satchel.set_buff(&"aether", 5.0, potency)
+		"pinewind_draught":
+			Satchel.set_buff(&"quicksilver", 5.5, potency)
+		"sunpine_tonic":
+			if stats != null:
+				stats.heal(26.0 * potency)
+			Satchel.set_buff(&"regen", 4.0, potency)
+		"needle_draught":
+			_blast(16.0 * potency)
 		_:
 			pass
 	CombatJuice.burst(_player.global_position + Vector3(0.0, 1.0, 0.0), Color(0.7, 0.9, 0.6), 8, 2.2)

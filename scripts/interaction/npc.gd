@@ -40,6 +40,9 @@ func _on_interact(_by: Node) -> void:
 	var follow := KilnDialogues.for_speaker(speaker_name)
 	if follow != null:
 		talk = follow
+	var woodland := HeartwoodDialogues.for_speaker(speaker_name)
+	if woodland != null:
+		talk = woodland
 	if talk == null:
 		return
 	_talking = true

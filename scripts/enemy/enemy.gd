@@ -265,6 +265,12 @@ func _drop_reagent() -> void:
 			id = &"canal_moss"
 		"skirmisher":
 			id = &"conduit_shard"
+		"golem":
+			id = &"heartwood_resin"
+		"stalker":
+			id = &"amber_pine"
+		"druid":
+			id = &"heartwood_resin"
 		_:
 			id = &"veil_nectar"
 	ReagentPickup.spawn(global_position, id, host)
@@ -440,6 +446,10 @@ func _show_telegraph(show_ring: bool) -> void:
 			radius = 1.2
 		Role.SKIRMISHER:
 			radius = 0.9
+	if String(archetype) == "golem":
+		radius = 2.05
+	elif String(archetype) == "stalker":
+		radius = 0.95
 	_telegraph.scale = Vector3(radius, 1.0, radius)
 
 

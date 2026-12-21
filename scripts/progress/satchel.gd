@@ -12,6 +12,8 @@ const REAGENTS := {
 	&"kiln_ash": {"name": "Kiln Ash", "tint": Color(0.72, 0.38, 0.18)},
 	&"conduit_shard": {"name": "Conduit Shard", "tint": Color(0.95, 0.78, 0.28)},
 	&"veil_nectar": {"name": "Veil Nectar", "tint": Color(0.62, 0.32, 0.92)},
+	&"heartwood_resin": {"name": "Heartwood Resin", "tint": Color(0.86, 0.48, 0.16)},
+	&"amber_pine": {"name": "Amber Pine", "tint": Color(0.95, 0.72, 0.22)},
 }
 
 const RECIPES := {
@@ -51,6 +53,60 @@ const RECIPES := {
 		"effect": "Empowers the Abjuration dome and cuts damage taken.",
 		"twist": "Ash and moss glaze into a pale film.",
 	},
+	"amber_pine+heartwood_resin": {
+		"id": &"heartwood_draught",
+		"name": "Heartwood Draught",
+		"effect": "A deep woodland heal and a longer regeneration.",
+		"twist": "Resin thickens the pine sap into amber.",
+	},
+	"canal_moss+heartwood_resin": {
+		"id": &"grove_balm",
+		"name": "Grove Balm",
+		"effect": "Instant heal with a short barkskin ward.",
+		"twist": "Moss cools the resin into a green salve.",
+	},
+	"heartwood_resin+kiln_ash": {
+		"id": &"ember_resin",
+		"name": "Ember Resin",
+		"effect": "Melee hits ignite, hotter than kiln oil.",
+		"twist": "Ash wakes the resin's stored summer.",
+	},
+	"conduit_shard+heartwood_resin": {
+		"id": &"amber_ward",
+		"name": "Amber Ward",
+		"effect": "Cuts damage taken and steadies the Abjuration dome.",
+		"twist": "The shard sets the resin like glass.",
+	},
+	"heartwood_resin+veil_nectar": {
+		"id": &"sap_surge",
+		"name": "Sap Surge",
+		"effect": "Instant mana burst and rapid mana regen.",
+		"twist": "Nectar thins the resin until it rings.",
+	},
+	"amber_pine+canal_moss": {
+		"id": &"pinewind_draught",
+		"name": "Pinewind Draught",
+		"effect": "Temporary bhop speed and a stronger air-dodge.",
+		"twist": "Needles lift the moss into a bright wind.",
+	},
+	"amber_pine+kiln_ash": {
+		"id": &"kindling_oil",
+		"name": "Kindling Oil",
+		"effect": "Melee hits ignite, and Flame arcs burn hotter.",
+		"twist": "Ash catches the pine pitch at once.",
+	},
+	"amber_pine+conduit_shard": {
+		"id": &"sunpine_tonic",
+		"name": "Sunpine Tonic",
+		"effect": "Instant heal and a short regeneration.",
+		"twist": "The shard lights the needles gold.",
+	},
+	"amber_pine+veil_nectar": {
+		"id": &"needle_draught",
+		"name": "Needle Draught",
+		"effect": "A thrown woodland burst around you.",
+		"twist": "Nectar makes the needles spark.",
+	},
 }
 
 const RUNES := {
@@ -88,6 +144,20 @@ const RUNES := {
 		"cost": {&"canal_moss": 2},
 		"effect": "Air-dodge slide goes farther and surges speed.",
 		"tint": Color(0.55, 0.9, 0.7),
+	},
+	&"sylvan_stride": {
+		"name": "Sylvan Stride",
+		"slot": "cloak",
+		"cost": {&"amber_pine": 2},
+		"effect": "Ground speed rises and the air-dodge slide runs longer.",
+		"tint": Color(0.42, 0.78, 0.32),
+	},
+	&"heartwood_ward": {
+		"name": "Heartwood Ward",
+		"slot": "sword",
+		"cost": {&"heartwood_resin": 1, &"amber_pine": 1},
+		"effect": "Incoming hits lose a share of their bite.",
+		"tint": Color(0.86, 0.55, 0.18),
 	},
 }
 

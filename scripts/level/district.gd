@@ -48,11 +48,59 @@ func _build_shell() -> void:
 	_box("GroundEast", Vector3(38.0, -1.0, 4.0), Vector3(38.0, 1.0, 52.0), PAVING)
 	_box("GroundSouth", Vector3(0.0, -1.0, 34.0), Vector3(44.0, 1.0, 32.0), PAVING)
 
-	_box("OuterWest", Vector3(-58.0, 0.0, 4.0), Vector3(0.7, 3.2, 54.0), PLASTER)
-	_box("OuterEast", Vector3(56.0, 0.0, 4.0), Vector3(0.7, 3.2, 54.0), PLASTER)
-	_box("OuterSouth", Vector3(-1.0, 0.0, 49.0), Vector3(116.0, 3.2, 0.7), PLASTER)
-	_box("OuterNorthWest", Vector3(-39.0, 0.0, -21.5), Vector3(40.0, 3.2, 0.7), PLASTER)
-	_box("OuterNorthEast", Vector3(38.0, 0.0, -21.5), Vector3(38.0, 3.2, 0.7), PLASTER)
+	_build_gated_walls()
+	_build_gate_roads()
+
+
+func _build_gated_walls() -> void:
+	# Wide stone gates replace the old sealed perimeter. The city still
+	# reads as walled, but every road now walks out into the country.
+	_box("OuterWestN", Vector3(-58.0, 0.0, -10.0), Vector3(0.7, 3.6, 24.0), PLASTER)
+	_box("OuterWestS", Vector3(-58.0, 0.0, 20.0), Vector3(0.7, 3.6, 22.0), PLASTER)
+	_box("OuterEastN", Vector3(56.0, 0.0, -10.0), Vector3(0.7, 3.6, 24.0), PLASTER)
+	_box("OuterEastS", Vector3(56.0, 0.0, 20.0), Vector3(0.7, 3.6, 22.0), PLASTER)
+	_box("OuterSouthW", Vector3(-30.0, 0.0, 49.0), Vector3(56.0, 3.6, 0.7), PLASTER)
+	_box("OuterSouthE", Vector3(28.0, 0.0, 49.0), Vector3(56.0, 3.6, 0.7), PLASTER)
+	_box("OuterNorthWestA", Vector3(-50.0, 0.0, -21.5), Vector3(16.0, 3.6, 0.7), PLASTER)
+	_box("OuterNorthWestB", Vector3(-28.0, 0.0, -21.5), Vector3(16.0, 3.6, 0.7), PLASTER)
+	_box("OuterNorthEastA", Vector3(26.0, 0.0, -21.5), Vector3(12.0, 3.6, 0.7), PLASTER)
+	_box("OuterNorthEastB", Vector3(50.0, 0.0, -21.5), Vector3(12.0, 3.6, 0.7), PLASTER)
+	_gate_tower(Vector3(-58.0, 0.0, -1.2))
+	_gate_tower(Vector3(-58.0, 0.0, 9.2))
+	_gate_tower(Vector3(56.0, 0.0, -2.2))
+	_gate_tower(Vector3(56.0, 0.0, 8.2))
+	_gate_tower(Vector3(-6.2, 0.0, 49.0))
+	_gate_tower(Vector3(6.2, 0.0, 49.0))
+	_gate_tower(Vector3(32.4, 0.0, -21.5))
+	_gate_tower(Vector3(43.6, 0.0, -21.5))
+	_gate_tower(Vector3(-47.4, 0.0, -21.5))
+	_gate_tower(Vector3(-36.6, 0.0, -21.5))
+	_arch_at(Vector3(-58.0, 0.0, 4.0), 90.0)
+	_arch_at(Vector3(56.0, 0.0, 3.0), -90.0)
+	_arch_at(Vector3(0.0, 0.0, 49.0), 0.0)
+	_arch_at(Vector3(38.0, 0.0, -21.5), 0.0)
+	_arch_at(Vector3(-42.0, 0.0, -21.5), 0.0)
+
+
+func _build_gate_roads() -> void:
+	_box("RoadWest", Vector3(-70.0, -1.0, 4.0), Vector3(24.0, 1.0, 10.0), PAVING)
+	_box("RoadEast", Vector3(68.0, -1.0, 3.0), Vector3(24.0, 1.0, 10.0), PAVING)
+	_box("RoadSouth", Vector3(0.0, -1.0, 60.0), Vector3(10.0, 1.0, 22.0), PAVING)
+	_box("RoadNorthEast", Vector3(38.0, -1.0, -30.0), Vector3(10.0, 1.0, 18.0), PAVING)
+	_box("RoadNorthWest", Vector3(-42.0, -1.0, -28.0), Vector3(10.0, 1.0, 14.0), PAVING)
+	_lamp(self, Vector3(-62.0, 0.0, 1.2))
+	_lamp(self, Vector3(60.0, 0.0, 0.4))
+	_lamp(self, Vector3(34.5, 0.0, -24.5))
+	_lamp(self, Vector3(41.5, 0.0, -24.5))
+
+
+func _gate_tower(at: Vector3) -> void:
+	_box("GateTower", at, Vector3(2.2, 6.4, 2.2), STONE)
+	_box("GateCap", at + Vector3(0.0, 6.4, 0.0), Vector3(2.6, 0.4, 2.6), STONE)
+
+
+func _arch_at(at: Vector3, yaw_degrees: float) -> void:
+	_arch(self, at, yaw_degrees)
 
 
 func _build_west_street() -> void:
@@ -66,7 +114,8 @@ func _build_west_street() -> void:
 
 func _build_masons_yard() -> void:
 	var yard := _marker("MasonsYard", Vector3(-42.0, 0.0, 4.0))
-	_box_on(yard, "YardWallN", Vector3(0.0, 0.0, -14.2), Vector3(30.0, 3.0, 0.55), PLASTER)
+	_box_on(yard, "YardWallN_W", Vector3(-9.0, 0.0, -14.2), Vector3(12.0, 3.0, 0.55), PLASTER)
+	_box_on(yard, "YardWallN_E", Vector3(9.0, 0.0, -14.2), Vector3(12.0, 3.0, 0.55), PLASTER)
 	_box_on(yard, "YardWallS", Vector3(0.0, 0.0, 14.2), Vector3(30.0, 3.0, 0.55), PLASTER)
 	_box_on(yard, "YardWallW", Vector3(-14.6, 0.0, 0.0), Vector3(0.55, 3.0, 28.6), PLASTER)
 
@@ -105,7 +154,8 @@ func _build_east_street() -> void:
 
 func _build_canal() -> void:
 	var canal := _marker("CanalWalk", Vector3(38.0, 0.0, 3.0))
-	_box_on(canal, "CanalWallN", Vector3(0.0, 0.0, -16.5), Vector3(32.0, 2.8, 0.55), PLASTER)
+	_box_on(canal, "CanalWallN_W", Vector3(-10.0, 0.0, -16.5), Vector3(12.0, 2.8, 0.55), PLASTER)
+	_box_on(canal, "CanalWallN_E", Vector3(10.0, 0.0, -16.5), Vector3(12.0, 2.8, 0.55), PLASTER)
 	_box_on(canal, "CanalWallS", Vector3(0.0, 0.0, 16.5), Vector3(32.0, 2.8, 0.55), PLASTER)
 
 	# Water sits just above the paving so the channel reads without cutting the ground.

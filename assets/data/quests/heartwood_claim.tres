@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="Quest" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Obj_heard"]
+script = ExtResource("2_obj")
+id = &"heard"
+text = "Speak with Lira Thorn at Amberpine Lodge."
+
+[sub_resource type="Resource" id="Obj_mill"]
+script = ExtResource("2_obj")
+id = &"mill"
+text = "Inspect the Old Sawmill and Timber Crossing."
+
+[sub_resource type="Resource" id="Obj_river"]
+script = ExtResource("2_obj")
+id = &"river"
+text = "Check the woodland river crossing."
+
+[sub_resource type="Resource" id="Obj_shrine"]
+script = ExtResource("2_obj")
+id = &"shrine"
+text = "Walk the Heartwood Shrine clearing."
+
+[sub_resource type="Resource" id="Obj_decide"]
+script = ExtResource("2_obj")
+id = &"decide"
+text = "Return to Amberpine Lodge and settle the Heartwood Claim."
+
+[resource]
+script = ExtResource("1_quest")
+id = &"heartwood_claim"
+title = "The Heartwood Claim"
+summary = "The redwoods beyond Lantern are claimed three ways. Walk the mill, the river, and the shrine, then decide who keeps the heartwood."
+giver = "Lira Thorn"
+faction_id = &"masons"
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_heard"), SubResource("Obj_mill"), SubResource("Obj_river"), SubResource("Obj_shrine"), SubResource("Obj_decide")])
+outcome_summaries = {
+"harvested": "Harvested for the Masons. Warm lanterns at the lodge, and the mill runs gold.",
+"bound": "Bound for the Veil. The shrine burns violet, and the lodge lanterns follow.",
+"warded": "Warded for the Watch. Cool light on the standing stones, and the woods stay open."
+}
